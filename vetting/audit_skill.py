@@ -315,8 +315,11 @@ def audit(skill_dir: Path) -> Report:
     if not skill_dir.exists() or not skill_dir.is_dir():
         raise SystemExit(f"Not a directory: {skill_dir}")
 
-    for root, _dirs, files in os.walk(skill_dir):
-        for fn in files:
+    # sorted walk: the result (and which SKILL.md frontmatter is kept for the
+    # allowed-tools check) must not depend on the filesystem's directory order
+    for root, dirs, files in os.walk(skill_dir):
+        dirs.sort()
+        for fn in sorted(files):
             p = Path(root) / fn
             rel = str(p.relative_to(skill_dir))
             ext = p.suffix.lower()

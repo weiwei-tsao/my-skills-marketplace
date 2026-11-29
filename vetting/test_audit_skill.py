@@ -184,5 +184,17 @@ class MarkdownCodeBlocks(unittest.TestCase):
         self.assertNotIn("dotenv-access", [r for r, _ in found])
 
 
+class DeterministicWalk(unittest.TestCase):
+    def test_last_skill_md_in_sorted_order_sets_allowed_tools(self):
+        with tempfile.TemporaryDirectory() as d:
+            plugin = Path(d) / "demo"
+            for name, tools in (("b", "Read, Bash"), ("a", "Read")):  # create b first
+                p = plugin / "skills" / name / "SKILL.md"
+                p.parent.mkdir(parents=True)
+                p.write_text(f"---\nname: {name}\ndescription: x\nallowed-tools: {tools}\n---\n", encoding="utf-8")
+            rep = a.audit(plugin)
+            self.assertEqual((rep.skill_name, rep.allowed_tools), ("b", ["Read", "Bash"]))
+
+
 if __name__ == "__main__":
     unittest.main()
