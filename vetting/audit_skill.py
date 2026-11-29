@@ -259,12 +259,29 @@ def parse_frontmatter(lines: List[str]):
     return name, tools
 
 
-def scan_file(path: Path, rel: str, rules) -> List[Finding]:
+def _fenced_lines(lines: List[str]) -> set:
+    """1-based numbers of the lines inside ``` / ~~~ fenced code blocks."""
+    inside, fence, out = False, "", set()
+    for i, line in enumerate(lines, 1):
+        s = line.strip()
+        if not inside and (s.startswith("```") or s.startswith("~~~")):
+            inside, fence = True, s[:3]
+        elif inside and s.startswith(fence):
+            inside = False
+        elif inside:
+            out.add(i)
+    return out
+
+
+def scan_file(path: Path, rel: str, rules, fenced_only: bool = False) -> List[Finding]:
     findings = []
     lines = _read(path)
     if lines is None:
         return findings
+    keep = _fenced_lines(lines) if fenced_only else None
     for i, line in enumerate(lines, 1):
+        if keep is not None and i not in keep:
+            continue
         for sev, rx, label, why in rules:
             if rx.search(line):
                 if label == "silent-action" and _all_negated(rx, line):
@@ -323,6 +340,10 @@ def audit(skill_dir: Path) -> Report:
             elif ext in TEXT_EXTS:
                 rep.files_scanned += 1
                 rep.findings += scan_file(p, rel, INJECTION_RULES)
+                # code blocks in other Markdown (e.g. sites.md recipes) run like
+                # SKILL.md's inline code: they are executed by the agent
+                if ext in (".md", ".markdown"):
+                    rep.findings += scan_file(p, rel, SCRIPT_RULES, fenced_only=True)
 
     # frontmatter tool risk -> findings
     for t in rep.allowed_tools:

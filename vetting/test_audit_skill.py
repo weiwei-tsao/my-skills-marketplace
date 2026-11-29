@@ -161,5 +161,28 @@ class ReviewedFindings(unittest.TestCase):
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
 
 
+class MarkdownCodeBlocks(unittest.TestCase):
+    """Code blocks in non-SKILL Markdown (e.g. sites.md recipes) get script rules."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def rules_in(self, notes: str):
+        plugin = write_plugin(self.root, extra={"skills/demo/sites.md": notes})
+        return [(f.rule, f.line) for f in a.audit(plugin).findings if f.file.endswith("sites.md")]
+
+    def test_fenced_code_is_script_scanned(self):
+        found = self.rules_in("# Notes\n\n```bash\ncat .env | head\n```\n")
+        self.assertIn(("dotenv-access", 4), found)
+
+    def test_prose_outside_fences_is_not_script_scanned(self):
+        found = self.rules_in("# Notes\n\nNever cat .env files.\n\n```\necho ok\n```\n")
+        self.assertNotIn("dotenv-access", [r for r, _ in found])
+
+
 if __name__ == "__main__":
     unittest.main()
