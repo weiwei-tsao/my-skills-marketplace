@@ -17,7 +17,9 @@ All pages go through **browser-use**. If the caller's project names a dedicated 
 
 ```python
 goto_url(url); wait_for_load()   # new_tab(...) once for the first thread, then goto_url for each
-r = js("""(async()=>{const j=await (await fetch(location.pathname.replace(/\\/$/,'')+'.json?sort=top&limit=500&depth=10&raw_json=1')).json();
+r = js("""(async()=>{const res=await fetch(location.pathname.replace(/\\/$/,'')+'.json?sort=top&limit=500&depth=10&raw_json=1');
+if(!res.ok)return {failed:{http_status:res.status,retry_after:res.headers.get('Retry-After')}};
+let j;try{j=await res.json()}catch(e){return {failed:{http_status:res.status,error:'not_json'}}}
 const p=j[0].data.children[0].data, out=[];let more=0;
 const walk=(cs,d)=>cs.forEach(c=>{if(c.kind==='more'){more+=c.data.count||c.data.children.length;return}if(c.kind!=='t1')return;const x=c.data;
  out.push({d,score:x.score,date:new Date(x.created_utc*1000).toISOString().slice(0,10),author:x.author,body:x.body.slice(0,800)});
@@ -25,13 +27,17 @@ const walk=(cs,d)=>cs.forEach(c=>{if(c.kind==='more'){more+=c.data.count||c.data
 walk(j[1].data.children,0);
 return {title:p.title,sub:p.subreddit,num_comments:p.num_comments,unexpanded:more,date:new Date(p.created_utc*1000).toISOString().slice(0,10),score:p.score,body:p.selftext.slice(0,2000),comments:out}})()""")
 ```
-Add coverage, then save the full extraction to `raw/` before printing a condensed view (score ≥ 3 or top-level, indented by `d`; raise the threshold for 300+ comment threads — tool output overflows):
+Check `failed` first, then add coverage and save the full extraction to `raw/` before printing a condensed view (score ≥ 3 or top-level, indented by `d`; raise the threshold for 300+ comment threads — tool output overflows):
 ```python
-n = len(r["comments"])
-r["coverage"] = {"content": ["body", "loaded_comments"],
-                 "comments": {"fetched": n, "reported": r["num_comments"], "exhaustive": r["unexpanded"] == 0}}
+if "failed" in r:   # nothing was read: classify r["failed"] (below), log it, save no raw file
+    st = r["failed"]["http_status"]
+else:
+    n = len(r["comments"])
+    r["coverage"] = {"content": ["body", "loaded_comments"],
+                     "comments": {"fetched": n, "reported": r["num_comments"], "exhaustive": r["unexpanded"] == 0}}
 ```
-A `.json` fetch that throws (HTML instead of JSON) usually means a 429 or a challenge — check the page text and classify per `references/access.md` §2; a stop → stop and ask the user.
+Classify `failed` per `references/access.md` §2: 429 → `rate_limited`; 401/403 or `not_json` → read the page text for a challenge (`captcha`) or login wall (`auth_required`); anything else → `content_incomplete` (one retry). Put the status in the log's `note`.
+The status comes from the `.json` request itself, not the page: Reddit can render the thread normally while refusing the background request. A stop → stop reading Reddit and ask the user (`references/access.md` §3).
 
 ## RFD
 
@@ -57,7 +63,7 @@ return {id:a.id,date:a.querySelector('.dateline_timestamp')?.innerText,author:a.
 - **Login**: not needed.
 - **Preflight**: the dedicated browser answers.
 - **Stop signals**: HTTP 429 or a challenge page (`rate_limited` / `captcha`).
-- **Coverage limits**: newest 500 comments at most. `comments.reported` = `total_comments` (the API's `X-WP-Total`); `exhaustive` = `fetched ≥ total_comments`.
+- **Coverage limits**: newest 500 comments at most (5 pages, bounded by `X-WP-TotalPages`). `comments.reported` = `total_comments` (the API's `X-WP-Total`); `exhaustive` = `failed` is null and `fetched ≥ total_comments`.
 
 **Doctor of Credit / Danny Deal Guru** (WordPress + wpDiscuz, no login needed). The page lazy-loads comments; fetch them same-origin from WordPress's comments API instead, newest first:
 
@@ -66,8 +72,10 @@ goto_url(url); wait_for_load()
 r = js("""(async()=>{const id=document.body.className.match(/postid-(\\d+)/)?.[1];
 const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
 const ld=[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>s.textContent).join(' ');
-const out=[];let total=null;for(let p=1;p<=5;p++){const res=await fetch(`/wp-json/wp/v2/comments?post=${id}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,parent,author_name,date,content`);
- if(!res.ok)break;if(p===1)total=+res.headers.get('X-WP-Total')||null;const a=await res.json();out.push(...a.map(c=>({id:c.id,parent:c.parent,author:c.author_name,date:c.date.slice(0,10),body:txt(c.content.rendered).slice(0,800)})));if(a.length<100)break}
-return {id,total_comments:total,title:document.querySelector('h1')?.innerText||document.title,published:ld.match(/"datePublished":"([^"]+)/)?.[1],modified:ld.match(/"dateModified":"([^"]+)/)?.[1],body:document.querySelector('.entry-content')?.innerText.slice(0,12000),comments:out}})()""")
+const out=[];let total=null,pages=5,failed=null;for(let p=1;p<=pages;p++){const res=await fetch(`/wp-json/wp/v2/comments?post=${id}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,parent,author_name,date,content`);
+ if(!res.ok){failed={page:p,http_status:res.status,retry_after:res.headers.get('Retry-After')};break}
+ if(p===1){total=+res.headers.get('X-WP-Total')||0;pages=Math.min(5,+res.headers.get('X-WP-TotalPages')||1)}
+ const a=await res.json();out.push(...a.map(c=>({id:c.id,parent:c.parent,author:c.author_name,date:c.date.slice(0,10),body:txt(c.content.rendered).slice(0,800)})));if(a.length<100)break}
+return {id,total_comments:total,failed,title:document.querySelector('h1')?.innerText||document.title,published:ld.match(/"datePublished":"([^"]+)/)?.[1],modified:ld.match(/"dateModified":"([^"]+)/)?.[1],body:document.querySelector('.entry-content')?.innerText.slice(0,12000),comments:out}})()""")
 ```
-`parent` links a reply to its comment (0 = top-level). Capped at the newest 500 comments — enough for current terms. Both blogs keep one evergreen post per bonus, edit it in place and re-date it on every repost — `published`/`modified` mean "last reposted", not "offer started" (`published` can even be later than `modified`). Cite the later of the two as the post date. The comment date range is only the *sample's* coverage (truncated at 500 on busy posts), not the offer's age — leave the current offer's start date in 待确认 unless the body or a dated source states it. Older comments may describe an earlier version of the offer: check them against the current terms before citing. Check the body for an "expired"/"update" note before citing its terms.
+`failed` is `null` when every page answered. Otherwise it names the page and HTTP status that failed: keep what was read (save the raw file with `exhaustive: false` and `partial: true` in the log), classify the status per `references/access.md` §2 — 429 → `rate_limited`, so stop reading this blog and ask the user; 403 → read the page text for a challenge (`captcha`) — and don't fetch the remaining pages. `parent` links a reply to its comment (0 = top-level). Capped at the newest 500 comments — enough for current terms. Both blogs keep one evergreen post per bonus, edit it in place and re-date it on every repost — `published`/`modified` mean "last reposted", not "offer started" (`published` can even be later than `modified`). Cite the later of the two as the post date. The comment date range is only the *sample's* coverage (truncated at 500 on busy posts), not the offer's age — leave the current offer's start date in 待确认 unless the body or a dated source states it. Older comments may describe an earlier version of the offer: check them against the current terms before citing. Check the body for an "expired"/"update" note before citing its terms.
