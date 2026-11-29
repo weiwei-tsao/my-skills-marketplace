@@ -1,0 +1,73 @@
+# Platform notes (Reddit · RFD · DoC · DDG)
+
+Per-platform access notes for `en-community-digest`, in the layout of `references/access.md` §5. Logging, outcomes, retries, stops and coverage follow `references/access.md`; pacing is in SKILL.md.
+
+All pages go through **browser-use**. If the caller's project names a dedicated agent browser (a wrapper command, or `BU_NAME`/`BU_CDP_URL`), run every call through it; if it can't be reached, stop and report — never fall back to the everyday Chrome.
+
+## Reddit
+
+- **Base / scope**: `www.reddit.com` threads (not old.reddit).
+- **Routes**: same-origin `.json` fetch from the open thread page (recipe below). There is no second route for comments — the rendered page shows only ~25 (`shreddit-comment`), so reading it is never a substitute; if the `.json` fetch fails after its one retry, record the thread as `content_incomplete` and move on.
+- **Login**: not needed for public subreddits.
+- **Preflight**: the dedicated browser answers (`js("1+1")` on a new tab).
+- **Stop signals**: HTTP 429 from the `.json` fetch (`rate_limited`); "prove your humanity" / "blocked by network security" (`captcha`); a login wall instead of the thread (`auth_required`).
+- **Coverage limits**: `limit=500`, `depth=10`; `more` nodes are not expanded. `comments.reported` = `num_comments`; `exhaustive` = `fetched ≥ num_comments` (removed/deleted comments make this conservative).
+
+**Reddit** — use `www.reddit.com` + the `.json` fetch below (old.reddit sometimes redirects to a login wall, and its HTML caps at ~200 comments without expanding). The page only renders ~25 comments; fetch the full tree same-origin from the open thread:
+
+```python
+goto_url(url); wait_for_load()   # new_tab(...) once for the first thread, then goto_url for each
+r = js("""(async()=>{const j=await (await fetch(location.pathname.replace(/\\/$/,'')+'.json?sort=top&limit=500&depth=10&raw_json=1')).json();
+const p=j[0].data.children[0].data, out=[];
+const walk=(cs,d)=>cs.forEach(c=>{if(c.kind!=='t1')return;const x=c.data;
+ out.push({d,score:x.score,date:new Date(x.created_utc*1000).toISOString().slice(0,10),author:x.author,body:x.body.slice(0,800)});
+ if(x.replies)walk(x.replies.data.children,d+1)});
+walk(j[1].data.children,0);
+return {title:p.title,sub:p.subreddit,num_comments:p.num_comments,date:new Date(p.created_utc*1000).toISOString().slice(0,10),score:p.score,body:p.selftext.slice(0,2000),comments:out}})()""")
+```
+Add coverage, then save the full extraction to `raw/` before printing a condensed view (score ≥ 3 or top-level, indented by `d`; raise the threshold for 300+ comment threads — tool output overflows):
+```python
+n = len(r["comments"])
+r["coverage"] = {"content": ["body", "loaded_comments"],
+                 "comments": {"fetched": n, "reported": r["num_comments"], "exhaustive": n >= r["num_comments"]}}
+```
+A `.json` fetch that throws (HTML instead of JSON) usually means a 429 or a challenge — check the page text and classify per `references/access.md` §2; a stop → stop and ask the user.
+
+## RFD
+
+- **Base / scope**: `forums.redflagdeals.com` threads.
+- **Routes**: thread pages `<thread-url>/<N>/`, read as below.
+- **Login**: not needed.
+- **Preflight**: the dedicated browser answers.
+- **Stop signals**: a Cloudflare challenge that doesn't clear after the page settles (`captcha`); HTTP 429 (`rate_limited`).
+- **Coverage limits**: you read the OP plus a range of last pages, not the whole thread. Record `coverage.pages = {"read": [first, last], "total": N}`; `comments.reported` = `null`; `exhaustive` = `true` only if every page was read. Posts are cut at 800 chars (OP at "Click to read more" unless `op_full` is saved).
+
+**RFD** (`forums.redflagdeals.com`, no login needed). Long megathreads run hundreds of pages; page 1 is years old. Read the **OP once** (often a maintained wiki/summary — note its "Updated:" date) plus the **last pages** (`<thread-url>/<N>/`), walking backward until you've covered ~6 months or the topic's last material change (often 3–12 pages; last page may hold only a few posts). The OP repeats at the top of every page — skip it after the first read; it has no `date` key (read fields with `.get`). Megathread OPs are often years stale — don't cite them for current terms. Page count: `js("document.body.innerText.match(/Page \\d+ of (\\d+)/)?.[1]")`. The recipe cuts posts at 800 chars and the OP at "Click to read more" — when the OP holds key terms (rebate tables, wiki), save its full `innerText` as `op_full`. Extract posts with quotes stripped:
+
+```python
+r = js("""[...document.querySelectorAll('article.post')].map(a=>{const c=a.querySelector('.post_content .content')?.cloneNode(true);
+c?.querySelectorAll('blockquote').forEach(q=>q.remove());
+return {id:a.id,date:a.querySelector('.dateline_timestamp')?.innerText,author:a.querySelector('.postauthor')?.innerText?.trim(),txt:c?.innerText?.trim().slice(0,800)}})""")
+```
+
+## Doctor of Credit / Danny Deal Guru
+
+- **Base / scope**: `doctorofcredit.com`, `dannydealguru.com` posts (US topics).
+- **Routes**: same-origin WordPress comments API from the open post (recipe below).
+- **Login**: not needed.
+- **Preflight**: the dedicated browser answers.
+- **Stop signals**: HTTP 429 or a challenge page (`rate_limited` / `captcha`).
+- **Coverage limits**: newest 500 comments at most. `comments.reported` = `total_comments` (the API's `X-WP-Total`); `exhaustive` = `fetched ≥ total_comments`.
+
+**Doctor of Credit / Danny Deal Guru** (WordPress + wpDiscuz, no login needed). The page lazy-loads comments; fetch them same-origin from WordPress's comments API instead, newest first:
+
+```python
+goto_url(url); wait_for_load()
+r = js("""(async()=>{const id=document.body.className.match(/postid-(\\d+)/)?.[1];
+const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
+const ld=[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>s.textContent).join(' ');
+const out=[];let total=null;for(let p=1;p<=5;p++){const res=await fetch(`/wp-json/wp/v2/comments?post=${id}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,parent,author_name,date,content`);
+ if(!res.ok)break;if(p===1)total=+res.headers.get('X-WP-Total')||null;const a=await res.json();out.push(...a.map(c=>({id:c.id,parent:c.parent,author:c.author_name,date:c.date.slice(0,10),body:txt(c.content.rendered).slice(0,800)})));if(a.length<100)break}
+return {id,total_comments:total,title:document.querySelector('h1')?.innerText||document.title,published:ld.match(/"datePublished":"([^"]+)/)?.[1],modified:ld.match(/"dateModified":"([^"]+)/)?.[1],body:document.querySelector('.entry-content')?.innerText.slice(0,12000),comments:out}})()""")
+```
+`parent` links a reply to its comment (0 = top-level). Capped at the newest 500 comments — enough for current terms. Both blogs keep one evergreen post per bonus, edit it in place and re-date it on every repost — `published`/`modified` mean "last reposted", not "offer started" (`published` can even be later than `modified`). Cite the later of the two as the post date. The comment date range is only the *sample's* coverage (truncated at 500 on busy posts), not the offer's age — leave the current offer's start date in 待确认 unless the body or a dated source states it. Older comments may describe an earlier version of the offer: check them against the current terms before citing. Check the body for an "expired"/"update" note before citing its terms.

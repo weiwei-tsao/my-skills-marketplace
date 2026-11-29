@@ -13,66 +13,35 @@ All page access goes through the **browser-use** skill (a real, headful, logged-
 
 Sources in scope: Reddit, RFD, Doctor of Credit (`doctorofcredit.com`), Danny Deal Guru (`dannydealguru.com`). DoC and DDG are **US-focused** deal blogs (bank/credit-card bonuses, US issuers): search them for US topics, skip them for Canada-only topics unless the user names them. Other platforms (X, Telegram, GitHub, custom sites) are not covered yet — see repo issue #1; for a user-named site, use the same Google `site:` + read-the-page approach and say it's ad hoc.
 
+Page access — the access log, failure outcomes, stops, coverage and preflight — follows the shared rules in `references/access.md`; per-platform notes and reading recipes are in `sites.md`.
+
 ## Workflow
 
 1. **Candidate pool — one Google search per site** (combining with `OR` lets Reddit crowd out RFD):
    `https://www.google.com/search?q=<kw>+site%3Areddit.com&tbs=qdr:y` and the same with `site%3Aforums.redflagdeals.com` (plus `site%3Adoctorofcredit.com` and `site%3Adannydealguru.com` for US topics). `tbs=qdr:y` = past year; drop it for evergreen topics. Extract with `js("[...document.querySelectorAll('a h3')].map(h=>({t:h.innerText,u:h.closest('a').href}))")`. Multi-part question → one search per sub-question (and per site); put the user's situation in a phrasing (e.g. `SUV`, `Ontario`). Add another phrasing (`<kw> worth it`, `<kw> vs`, `<kw> problem`) if the pool is one-note.
-2. **Sample** ~6–10 threads in total (every in-scope platform; ~3 per sub-question for multi-part asks), across sub-angles, subreddits, recency, and opposing takes — not just top results. A brand subreddit (r/Wealthsimple, r/amexcanada) skews fan-side: counterweight with r/PersonalFinanceCanada or RFD and say in `sample_summary` if the sample still leans one way. Read each (recipes below) and save every extraction to `<Topic>/raw/<platform>_<id>.json`. Keep adding threads only while each adds a new angle, shifts confidence, or shows real disagreement.
+2. **Sample** ~6–10 threads in total (every in-scope platform; ~3 per sub-question for multi-part asks), across sub-angles, subreddits, recency, and opposing takes — not just top results. A brand subreddit (r/Wealthsimple, r/amexcanada) skews fan-side: counterweight with r/PersonalFinanceCanada or RFD and say in `sample_summary` if the sample still leans one way. Before a platform's first fetch run its preflight (`sites.md`). Read each thread (recipes in `sites.md`) and save every extraction to `<Topic>/raw/<platform>_<id>.json` with a `coverage` object; log every attempt, successful or not, in `access_log` (`references/access.md` §1, §4). Keep adding threads only while each adds a new angle, shifts confidence, or shows real disagreement.
 3. **Read comments for information gain**: data points, dated changes, corrections, failures, dissent. Skip "this"/"following". Weight by score, but a low-score dated correction beats a high-score joke.
 4. **Corroborate**: several independent users agree → consensus; one user → attribute it; conflicting → say so, don't average. A reply quoting or agreeing with its parent (`d`+1) is not independent. Affiliate/referral-link posts = evidence of *what* is pushed, not *whether* it's good. On DoC/DDG the article itself is one source (the blog's), and the author's replies in its comments are the same source — the independent data points are the readers' comments ("got the bonus after 45 days", "DD via X didn't trigger it"). Note dates on anything time-sensitive (fees, earn rates, policies, prices). Products get renamed or re-tiered — map old/new names explicitly. Seasonal topics: separate this season's evidence from last season's and flag a theme resting mostly on year-old posts.
 5. **Output** to the topic folder in this repo (create `<Topic-Name>/` if missing):
-   - `en-digest-YYYY-MM.json` — source of truth: `topic`, `sample_summary` (threads read, per platform), `themes[]` {`theme`, `consensus`, `disagreements`, `recommendations`, `warnings`, `evidence_notes`}, `notable_updates[]`, `uncertainties[]`. `evidence_notes` = one entry per source: {platform, url (thread URL; RFD add `#p<id>`, DoC/DDG add `#comment-<id>`), author, date, post|comment, quote}.
+   - `en-digest-YYYY-MM.json` — source of truth: `topic`, `sample_summary` (threads read, per platform), `themes[]` {`theme`, `consensus`, `disagreements`, `recommendations`, `warnings`, `evidence_notes`}, `notable_updates[]`, `uncertainties[]`, `access_log[]`. `evidence_notes` = one entry per source: {platform, url (thread URL; RFD add `#p<id>`, DoC/DDG add `#comment-<id>`), author, date, post|comment, quote}.
    - `en-digest-YYYY-MM.md` — in Chinese (user's reading language). Shape:
      1. **结论**: a direct answer to the user's actual question, applied to their stated situation (province, eligibility, spending). When it compares options (where to buy, which card), give each option's net cost/terms from raw side by side — never favour one while omitting the other's discount or counter-evidence.
      2. **Key terms** the decision hinges on — fees, caps/limits, earn rates, eligibility, deadlines — each with its source date. Check the raw data for these explicitly; they're easy to drop.
      3. **Themes** fit to the topic. Every claim carries a label: `共识(n)` with n independent users, `单一来源`, or `分歧` (state each side with its sources; don't pick a winner).
      4. **待确认** — only things the raw data truly leaves open.
      Keep the key claim's English verbatim in quotes. Translate only what the source says — no added qualifiers (e.g. a nationality the source didn't name).
-   - Counts in `sample_summary` come from the raw files (threads read, comments extracted) — not from page headers you didn't save.
+   - Counts in `sample_summary` come from the raw files (threads read, comments extracted) — not from page headers you didn't save. State coverage there too ("8 threads, 6 with full comments, 2 truncated"), and any source that stopped (`rate_limited` / `captcha` / `auth_required`) with what was read before it.
 6. **Self-audit before handing over**: script-check that every JSON `quote` is a substring of a `raw/` file, then re-read the `.md` against `raw/` claim by claim. Fix anything unsupported, mis-labelled (single source called 共识), misattributed (wrong platform/thread/date), or where a number in raw contradicts the digest.
 
-## Reading recipes (browser-use)
+## Platform notes
 
-**Reddit** — use `www.reddit.com` + the `.json` fetch below (old.reddit sometimes redirects to a login wall, and its HTML caps at ~200 comments without expanding). The page only renders ~25 comments; fetch the full tree same-origin from the open thread:
-
-```python
-goto_url(url); wait_for_load()   # new_tab(...) once for the first thread, then goto_url for each
-r = js("""(async()=>{const j=await (await fetch(location.pathname.replace(/\\/$/,'')+'.json?sort=top&limit=500&depth=10&raw_json=1')).json();
-const p=j[0].data.children[0].data, out=[];
-const walk=(cs,d)=>cs.forEach(c=>{if(c.kind!=='t1')return;const x=c.data;
- out.push({d,score:x.score,date:new Date(x.created_utc*1000).toISOString().slice(0,10),author:x.author,body:x.body.slice(0,800)});
- if(x.replies)walk(x.replies.data.children,d+1)});
-walk(j[1].data.children,0);
-return {title:p.title,sub:p.subreddit,date:new Date(p.created_utc*1000).toISOString().slice(0,10),score:p.score,body:p.selftext.slice(0,2000),comments:out}})()""")
-```
-Save the full extraction to `raw/` first, then print a condensed view (score ≥ 3 or top-level, indented by `d`; raise the threshold for 300+ comment threads — tool output overflows). Login wall or captcha → stop and ask the user. (Only if you fall back to reading the rendered DOM and the page is blank: `activate_tab(current_tab())`.)
-
-**RFD** (`forums.redflagdeals.com`, no login needed). Long megathreads run hundreds of pages; page 1 is years old. Read the **OP once** (often a maintained wiki/summary — note its "Updated:" date) plus the **last pages** (`<thread-url>/<N>/`), walking backward until you've covered ~6 months or the topic's last material change (often 3–12 pages; last page may hold only a few posts). The OP repeats at the top of every page — skip it after the first read; it has no `date` key (read fields with `.get`). Megathread OPs are often years stale — don't cite them for current terms. Page count: `js("document.body.innerText.match(/Page \\d+ of (\\d+)/)?.[1]")`. The recipe cuts posts at 800 chars and the OP at "Click to read more" — when the OP holds key terms (rebate tables, wiki), save its full `innerText` as `op_full`. Extract posts with quotes stripped:
-
-```python
-r = js("""[...document.querySelectorAll('article.post')].map(a=>{const c=a.querySelector('.post_content .content')?.cloneNode(true);
-c?.querySelectorAll('blockquote').forEach(q=>q.remove());
-return {id:a.id,date:a.querySelector('.dateline_timestamp')?.innerText,author:a.querySelector('.postauthor')?.innerText?.trim(),txt:c?.innerText?.trim().slice(0,800)}})""")
-```
-
-**Doctor of Credit / Danny Deal Guru** (WordPress + wpDiscuz, no login needed). The page lazy-loads comments; fetch them same-origin from WordPress's comments API instead, newest first:
-
-```python
-goto_url(url); wait_for_load()
-r = js("""(async()=>{const id=document.body.className.match(/postid-(\\d+)/)?.[1];
-const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
-const ld=[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>s.textContent).join(' ');
-const out=[];for(let p=1;p<=5;p++){const res=await fetch(`/wp-json/wp/v2/comments?post=${id}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,parent,author_name,date,content`);
- if(!res.ok)break;const a=await res.json();out.push(...a.map(c=>({id:c.id,parent:c.parent,author:c.author_name,date:c.date.slice(0,10),body:txt(c.content.rendered).slice(0,800)})));if(a.length<100)break}
-return {id,title:document.querySelector('h1')?.innerText||document.title,published:ld.match(/"datePublished":"([^"]+)/)?.[1],modified:ld.match(/"dateModified":"([^"]+)/)?.[1],body:document.querySelector('.entry-content')?.innerText.slice(0,12000),comments:out}})()""")
-```
-`parent` links a reply to its comment (0 = top-level). Capped at the newest 500 comments — enough for current terms. Both blogs keep one evergreen post per bonus, edit it in place and re-date it on every repost — `published`/`modified` mean "last reposted", not "offer started" (`published` can even be later than `modified`). Cite the later of the two as the post date. The comment date range is only the *sample's* coverage (truncated at 500 on busy posts), not the offer's age — leave the current offer's start date in 待确认 unless the body or a dated source states it. Older comments may describe an earlier version of the offer: check them against the current terms before citing. Check the body for an "expired"/"update" note before citing its terms.
+Reddit, RFD and DoC/DDG access notes and reading recipes live in `sites.md` (this directory) — read it before touching a site. Each section follows `references/access.md` §5: routes, login, preflight, stop signals, coverage limits, recipe.
 
 ## Pacing
 
 - One tab, sequential. Random 3–8 s between page navigations; ~1 s between same-origin API fetches. Never fire fetches in parallel.
 - Soft cap ~30 threads per site per run (not a global quota); need more → split into runs and say so.
-- Captcha, "prove your humanity", or a login wall → stop and ask the user. No captcha solving, no headless, no user-agent/fingerprint changes.
+- A stop (`rate_limited` / `captcha` / `auth_required`, see `references/access.md` §2–3) → stop reading that site and ask the user. No captcha solving, no headless, no user-agent/fingerprint changes.
 - These rules lower request density; they don't guarantee a site won't rate-limit or challenge.
 
 ## Merging with a xiaohongshu digest

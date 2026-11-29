@@ -9,6 +9,8 @@ description: Use when the user wants a xiaohongshu (小红书) keyword or topic 
 
 This is not a summary of "what the popular posts said" — it's a lightweight UGC qualitative research pipeline: search → diversify → inspect → corroborate → reach saturation → synthesize, extracting consensus, disagreement, recommendations, warnings, and recent changes from a representative sample of post bodies *and* comments. The key insight from testing this workflow: high-value practical information (corrections, price/hours updates, "don't bother" warnings) lives in comment threads, not post bodies, which skew toward selling the place/product/idea.
 
+Access — the access log, failure outcomes, stops and coverage — follows the shared rules in `references/access.md`. (Which route to use for 小红书 is decided by the caller's project rules.)
+
 ## When to use
 
 - Default to this skill whenever the request names a xiaohongshu keyword/topic and asks what people say, whether something's worth it, recommendations, or 避坑/攻略/评价 — treat these as content-digest requests without asking which kind of report is wanted.
@@ -22,6 +24,7 @@ This is not a summary of "what the popular posts said" — it's a lightweight UG
    - `get_feed_detail` is the expensive step — don't detail the whole pool. Aim for roughly 8-12 detailed posts for a normal-breadth topic; fewer for a narrow one, more only if viewpoints stay under-covered.
    - Stop condition (saturation): keep adding detailed posts only while each new one introduces a new sub-angle, materially shifts confidence in an existing claim, or reveals a real disagreement. Stop once additional posts mostly repeat what's already covered.
    - Batch ~3 in parallel; the tool times out under higher concurrency.
+   - For each detailed post record `coverage` (`references/access.md` §4): `content` is `body` plus `loaded_comments` when comments came back; `comments.fetched` = comments returned (incl. replies), `comments.reported` = the post's comment count; posts known only from `search_feeds` are `search_card`. Log every call in `access_log`.
    - A failed call is skipped by default. Retry once only if that post covered an angle no other sampled post covers — don't retry just because a call failed.
 3. Read comments for **information gain over the post body** — corrections, updated prices/hours, wait times, closures, alternatives, failed attempts, dissenting opinions, and the author's own replies. Comments like "求链接/好漂亮/收藏了" carry nothing — skip them, don't process every comment equally.
 4. Weigh every claim by how it's corroborated, not by how confidently it's stated:
@@ -32,7 +35,7 @@ This is not a summary of "what the popular posts said" — it's a lightweight UG
    - for anything time-sensitive (price, hours, opening/closure, construction, queue length), note the post/comment date. Prefer newer reports, but "newer" isn't automatically "correct" — if reports still disagree after checking dates, flag it as an open conflict rather than resolving it yourself
 5. Synthesize into categories that fit the actual topic — don't force a fixed template. Travel: 必去景点/小众地点/吃什么避坑/实用提示/参考路线. Product roundup: 推荐单品/避雷单品/价格区间. Let the content decide the shape.
 6. Produce two outputs:
-   - A structured JSON as the source of truth. Conceptual fields, not a fixed schema — adapt names to the topic, but cover: `topic`, `sample_summary`, `themes[]` (each with `theme`, `consensus`, `disagreements`, `recommendations`, `warnings`, `evidence_notes`), `notable_updates[]`, `uncertainties[]`. Keep `evidence_notes` traceable to specific `feed_id`(s) and whether each came from the post body or a comment — a claim that can't be traced back to which post said it shouldn't be in the digest.
+   - A structured JSON as the source of truth. Conceptual fields, not a fixed schema — adapt names to the topic, but cover: `topic`, `sample_summary`, `themes[]` (each with `theme`, `consensus`, `disagreements`, `recommendations`, `warnings`, `evidence_notes`), `notable_updates[]`, `uncertainties[]`, `access_log[]`; `sample_summary` states coverage ("10 posts detailed, 7 with all comments loaded") and any stop (`rate_limited` / `captcha` / `auth_required`) with what was read before it. Keep `evidence_notes` traceable to specific `feed_id`(s) and whether each came from the post body or a comment — a claim that can't be traced back to which post said it shouldn't be in the digest.
    - A Markdown digest built from that JSON, written so the user could act on it directly.
 7. Only if the user asks for a shareable or visual version, create an Artifact styled as a reference document (sections, cards, tips) — not an engagement dashboard. Don't default to bar charts of likes/collects unless growth analysis was actually asked for.
 
