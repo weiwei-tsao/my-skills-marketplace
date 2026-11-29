@@ -11,25 +11,25 @@ All pages go through **browser-use**. If the caller's project names a dedicated 
 - **Login**: not needed for public subreddits.
 - **Preflight**: the dedicated browser answers (`js("1+1")` on a new tab).
 - **Stop signals**: HTTP 429 from the `.json` fetch (`rate_limited`); "prove your humanity" / "blocked by network security" (`captcha`); a login wall instead of the thread (`auth_required`).
-- **Coverage limits**: `limit=500`, `depth=10`; `more` nodes are not expanded. `comments.reported` = `num_comments`; `exhaustive` = `fetched ≥ num_comments` (removed/deleted comments make this conservative).
+- **Coverage limits**: `limit=500`, `depth=10`; `more` nodes are not expanded (the recipe counts the comments they hide as `unexpanded`). `comments.reported` = `num_comments`; `exhaustive` = `unexpanded == 0` — the tree came back whole. Don't use `fetched ≥ num_comments`: `num_comments` also counts removed, deleted and filtered comments the API never returns, so a complete small thread routinely shows e.g. 25/31.
 
 **Reddit** — use `www.reddit.com` + the `.json` fetch below (old.reddit sometimes redirects to a login wall, and its HTML caps at ~200 comments without expanding). The page only renders ~25 comments; fetch the full tree same-origin from the open thread:
 
 ```python
 goto_url(url); wait_for_load()   # new_tab(...) once for the first thread, then goto_url for each
 r = js("""(async()=>{const j=await (await fetch(location.pathname.replace(/\\/$/,'')+'.json?sort=top&limit=500&depth=10&raw_json=1')).json();
-const p=j[0].data.children[0].data, out=[];
-const walk=(cs,d)=>cs.forEach(c=>{if(c.kind!=='t1')return;const x=c.data;
+const p=j[0].data.children[0].data, out=[];let more=0;
+const walk=(cs,d)=>cs.forEach(c=>{if(c.kind==='more'){more+=c.data.count||c.data.children.length;return}if(c.kind!=='t1')return;const x=c.data;
  out.push({d,score:x.score,date:new Date(x.created_utc*1000).toISOString().slice(0,10),author:x.author,body:x.body.slice(0,800)});
  if(x.replies)walk(x.replies.data.children,d+1)});
 walk(j[1].data.children,0);
-return {title:p.title,sub:p.subreddit,num_comments:p.num_comments,date:new Date(p.created_utc*1000).toISOString().slice(0,10),score:p.score,body:p.selftext.slice(0,2000),comments:out}})()""")
+return {title:p.title,sub:p.subreddit,num_comments:p.num_comments,unexpanded:more,date:new Date(p.created_utc*1000).toISOString().slice(0,10),score:p.score,body:p.selftext.slice(0,2000),comments:out}})()""")
 ```
 Add coverage, then save the full extraction to `raw/` before printing a condensed view (score ≥ 3 or top-level, indented by `d`; raise the threshold for 300+ comment threads — tool output overflows):
 ```python
 n = len(r["comments"])
 r["coverage"] = {"content": ["body", "loaded_comments"],
-                 "comments": {"fetched": n, "reported": r["num_comments"], "exhaustive": n >= r["num_comments"]}}
+                 "comments": {"fetched": n, "reported": r["num_comments"], "exhaustive": r["unexpanded"] == 0}}
 ```
 A `.json` fetch that throws (HTML instead of JSON) usually means a 429 or a challenge — check the page text and classify per `references/access.md` §2; a stop → stop and ask the user.
 
