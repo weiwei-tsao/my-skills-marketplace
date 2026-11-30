@@ -21,13 +21,16 @@ Access — the access log, failure outcomes, stops and coverage — follows the 
 
 Never read xiaohongshu with the user's everyday browser or their main account — automated reading there puts the account they actually use at risk of rate limits, verification or a ban.
 
-1. **xiaohongshu-mcp first.** Call `check_login_status`. Not logged in → ask the user to scan `get_login_qrcode` themselves, with their **secondary account**; never log in for them.
-2. **MCP unavailable** (tools missing, login QR or calls time out, or every call fails) → read through the **browser-use** skill instead. If the caller's project names a dedicated agent browser (a wrapper command, or `BU_NAME`/`BU_CDP_URL`), run every browser-use call through it, logged in with the secondary account.
-3. **Stop and report** if that dedicated browser can't be reached or isn't logged in to xiaohongshu — never fall back to the everyday Chrome or the main account. Captcha, "安全验证", or a login wall mid-run → stop and ask the user; no captcha solving or workaround.
+1. **xiaohongshu-mcp first.** Call `check_login_status`. Not logged in (`auth_required`) → stop and ask the user to log in themselves with their **secondary account** (scan `get_login_qrcode`, or the cookie import in `sites.md`); never log in for them, and don't switch to the browser for it.
+2. **Browser only when the MCP itself is broken** — a tool or service failure, not an answer from 小红书: the MCP tools aren't available in this session, the server can't be reached, or `check_login_status` / `get_login_qrcode` errors or times out. Then use the **browser-use** skill, but only through a dedicated agent browser the caller's project names (a wrapper command, or `BU_NAME`/`BU_CDP_URL`), logged in with the secondary account. This is the skill's named alternative route (`access.md` §3); log both attempts.
+3. **Otherwise stop and report**:
+   - No dedicated browser configured, it can't be reached, or it isn't logged in → stop. Never use browser-use's default connection, the everyday Chrome or the main account.
+   - `rate_limited`, `captcha` or `auth_required` on either route → end 小红书 access for this run and ask the user. These are answers from 小红书, not tool failures, so they never trigger the browser route. No captcha solving or workaround.
+4. **Retries**: only `timeout`, `browser_error` and `content_incomplete` (`access.md` §2) are retryable, at most once per call. After that, skip the post; if two posts in a row still fail after their retry, run `check_login_status` before reading more — a session that has gone bad is `auth_required` (stop), not a reason to switch routes.
 
 Per-route login checks, stop signals, coverage limits and recipes are in `sites.md` — read it before the first call.
 
-State in the digest which route was used (MCP or browser) and, per sampled post, what was actually read: body, loaded comments (how many of the stated total), or search-card text only — recorded as `access_log` and `coverage` per `references/access.md`. Moving from MCP to the browser here is this skill's named alternative route (`access.md` §3); log both attempts.
+State in the digest which route was used (MCP or browser) and, per sampled post, what was actually read: body, loaded comments (how many of the stated total), or search-card text only — recorded as `access_log` and `coverage` per `references/access.md`.
 
 ## Workflow
 
@@ -40,7 +43,7 @@ The steps below name the MCP tools; on the browser route, use the matching recip
    - Batch ~3 in parallel; the tool times out under higher concurrency.
    - For each detailed post record `coverage` (`references/access.md` §4): `content` is `body` plus `loaded_comments` when comments came back; `fetched`, `reported`, `unexpanded` and `exhaustive` are computed as in `sites.md` *Coverage limits*; posts known only from `search_feeds` are `search_card`. Log every call in `access_log`.
    - Replies come back partial on the MCP route (first reply per thread). When a thread with many unexpanded replies carries a claim the digest relies on, say in the digest that its replies weren't read rather than treating the thread as settled.
-   - A failed call is skipped by default. Retry once only if that post covered an angle no other sampled post covers — don't retry just because a call failed.
+   - Failed calls follow *Access* step 4: one retry for a retryable failure, then skip the post.
 3. Read comments for **information gain over the post body** — corrections, updated prices/hours, wait times, closures, alternatives, failed attempts, dissenting opinions, and the author's own replies. Comments like "求链接/好漂亮/收藏了" carry nothing — skip them, don't process every comment equally.
 4. Weigh every claim by how it's corroborated, not by how confidently it's stated:
    - multiple independent posts/comments agree → state as consensus. "Independent" means separately-arrived-at reports, not the same wording repeated, repost-like content, a templated marketing script, or several comments echoing one original claim — ten comments agreeing sounds like consensus, ten comments copying each other isn't.
