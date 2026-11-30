@@ -16,6 +16,7 @@ Per route:
   leftover = gift-card face value not used by this order (kept as platform credit, not counted in net)
 
 `card_on_giftcard: false` when the card does not earn on gift-card purchases.
+Mark the plain no-tricks route with `"reference": true` to get a "saves vs reference" column.
 A route with both a portal and gift cards gets a CONFLICT warning: most portals void cashback on
 gift-card payment. Set `portal_allows_giftcard: true` only when the portal terms say otherwise.
 """
@@ -61,19 +62,24 @@ def evaluate(route, tax_rate=0.13, card_pct=0.0):
     return dict(name=r["name"], checkout_total=round(total, 2), giftcard_used=round(gc_used, 2),
                 charged_to_card=round(charged, 2), portal=round(portal, 2), points_value=round(points, 2),
                 card_back=round(card_back, 2), net=round(net, 2), out_of_pocket=round(oop, 2),
-                leftover_credit=round(face - gc_used, 2), steps=r.get("steps", ""), warnings=warnings)
+                leftover_credit=round(face - gc_used, 2), steps=r.get("steps", ""), warnings=warnings,
+                reference=bool(r.get("reference")))
 
 
 def rank(cfg):
     rows = [evaluate(r, cfg.get("tax_rate", 0.13), cfg.get("card_pct", 0.0)) for r in cfg["routes"]]
+    refs = [x for x in rows if x["reference"]]
+    for x in rows:  # saving vs the plain reference route (mark one route "reference": true)
+        x["saves_vs_reference"] = round(refs[0]["net"] - x["net"], 2) if refs else None
     return sorted(rows, key=lambda x: x["net"])
 
 
 def table(rows):
-    out = ["| # | route | checkout total | net cost | out of pocket | leftover credit | notes |",
-           "|---|---|---|---|---|---|---|"]
+    out = ["| # | route | checkout total | net cost | saves vs reference | out of pocket | leftover credit | notes |",
+           "|---|---|---|---|---|---|---|---|"]
     for i, x in enumerate(rows, 1):
-        out.append(f"| {i} | {x['name']} | {x['checkout_total']:.2f} | **{x['net']:.2f}** | "
+        sv = "reference" if x["reference"] else ("" if x["saves_vs_reference"] is None else f"{x['saves_vs_reference']:.2f}")
+        out.append(f"| {i} | {x['name']} | {x['checkout_total']:.2f} | **{x['net']:.2f}** | {sv} | "
                    f"{x['out_of_pocket']:.2f} | {x['leftover_credit']:.2f} | {'; '.join(x['warnings'])} |")
     return "\n".join(out)
 
@@ -88,6 +94,7 @@ DEMO = {
         {"name": "Amazon.ca via Aeroplan eStore 2 pts/$", "price": 239, "points_per_dollar": 2, "point_cents": 1.18},
         {"name": "Walmart.ca via Rakuten 10%", "price": 229, "portal_pct": 0.10},
         {"name": "Costco via Instacart (no membership)", "price": 214.99, "taxable_fees": 3.99 + 0.05 * 214.99},
+        {"name": "bestbuy.ca plain (reference)", "price": 249.99, "reference": True},
     ],
 }
 
@@ -99,10 +106,12 @@ def demo():
     assert uber["name"].startswith("Best Buy via Uber"), uber
     assert abs(uber["checkout_total"] - 189.26) < 0.01 and abs(uber["net"] - 157.65) < 0.01, uber
     assert abs(uber["out_of_pocket"] - 166.60) < 0.01 and abs(uber["leftover_credit"] - 10.74) < 0.01, uber
-    expect = {"Walmart.ca": 230.69, "Costco": 254.40, "Amazon.ca": 259.03, "bestbuy.ca": 274.34}
+    expect = {"Walmart.ca via Rakuten 10%": 230.69, "Costco via Instacart (no membership)": 254.40,
+              "Amazon.ca via Aeroplan eStore 2 pts/$": 259.03, "bestbuy.ca via Rakuten 1%": 274.34,
+              "bestbuy.ca plain (reference)": 276.84}
     for x in rank(DEMO)[1:]:
-        k = x["name"].split(" ")[0]
-        assert abs(x["net"] - expect[k]) < 0.01, (k, x)
+        assert abs(x["net"] - expect[x["name"]]) < 0.01, x
+    assert abs(uber["saves_vs_reference"] - (276.84 - 157.65)) < 0.02, uber
     # tax charged on the pre-coupon price
     t = evaluate(dict(DEMO["routes"][0], tax_on="before_instant"), 0.13, 0.02)
     assert abs(t["checkout_total"] - 194.46) < 0.01, t

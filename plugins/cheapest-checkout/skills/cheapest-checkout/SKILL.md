@@ -17,7 +17,7 @@ Shelf prices are the easy part. What gets missed is the layers that don't sit on
 |---|---|
 | Product + exact model | required. Match model, bundle and seller (first-party vs marketplace) across stores. |
 | Province / tax | Ontario, HST 13% |
-| Payment card rate | ask once if unknown; otherwise state the assumption (e.g. 2% flat) |
+| Payment card rate | ask once if unknown; otherwise state the assumption (e.g. 2% flat). Whether it earns on gift-card purchases matters only if a route uses gift cards |
 | Point values | the user's own valuations from context; never invent one |
 | Memberships | Costco membership is **not** needed: price Costco via Instacart / Uber Eats |
 
@@ -26,9 +26,9 @@ Ask only for what blocks the ranking. Start researching with stated defaults rat
 ## Workflow
 
 1. **Read** `references/method.md`.
-2. **Collect prices per channel** (layer 1), including the platform storefronts. Use the calling repo's browsing rules (e.g. browser-use first); if a page can't be read, say so — don't guess a price. Delivery apps (Uber Eats, Instacart) often block automated browsing or need a delivery address and the user's account; then hand the user a short list of what to read in their app (item price, delivery and service fees, coupon and its minimum, gift-card offers) and mark those rows as assumptions until they report back. Start from the store's own price: a "platform deal" is often just the store's sale price.
+2. **Collect prices per channel** (layer 1): first list who sells the exact model (method.md → "Find the sellers first"), always including the brand's own store and the platform storefronts. Use the calling repo's browsing rules (e.g. browser-use first); if a page can't be read, say so — don't guess a price. Delivery apps (Uber Eats, Instacart) often block automated browsing or need a delivery address and the user's account; then hand the user a short list of what to read in their app (item price, delivery and service fees, coupon and its minimum, gift-card offers) and mark those rows as assumptions until they report back. Start from the store's own price: a "platform deal" is often just the store's sale price.
 3. **Collect each layer's current terms**: promos, portal rates, gift-card discounts and where they are sold, card offers. Record source and time for each. Rates in memory or earlier docs are leads to re-check, not facts.
-4. **Build routes**: one choice per layer, applying the conflict table. Include the plain no-tricks route at the main store as a reference row.
+4. **Build routes**: one choice per layer, applying the conflict table. Include the plain no-tricks route at the main store as a reference row (`"reference": true` in the routes JSON).
 5. **Compute** with the calculator rather than by hand:
    `python3 calc.py routes.json` (markdown table) or `--json`. `python3 calc.py --demo` runs the self-check. The JSON fields are documented at the top of `calc.py`.
 6. **Report** in the shape in method.md → Output.
