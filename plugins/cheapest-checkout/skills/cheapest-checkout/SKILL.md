@@ -26,7 +26,7 @@ Ask only for what blocks the ranking. Start researching with stated defaults rat
 ## Workflow
 
 1. **Read** `references/method.md`.
-2. **Collect prices per channel** (layer 1), including the platform storefronts. Use the calling repo's browsing rules (e.g. browser-use first); delivery apps may need the user's logged-in account. If a page can't be read, say so — don't guess a price.
+2. **Collect prices per channel** (layer 1), including the platform storefronts. Use the calling repo's browsing rules (e.g. browser-use first); if a page can't be read, say so — don't guess a price. Delivery apps (Uber Eats, Instacart) often block automated browsing or need a delivery address and the user's account; then hand the user a short list of what to read in their app (item price, delivery and service fees, coupon and its minimum, gift-card offers) and mark those rows as assumptions until they report back. Start from the store's own price: a "platform deal" is often just the store's sale price.
 3. **Collect each layer's current terms**: promos, portal rates, gift-card discounts and where they are sold, card offers. Record source and time for each. Rates in memory or earlier docs are leads to re-check, not facts.
 4. **Build routes**: one choice per layer, applying the conflict table. Include the plain no-tricks route at the main store as a reference row.
 5. **Compute** with the calculator rather than by hand:
@@ -42,6 +42,8 @@ Ask only for what blocks the ranking. Start researching with stated defaults rat
 | Gift card for the **platform** | an Uber gift card pays for Best Buy via Uber Eats |
 | Leftover gift-card balance | report as credit; net cost counts only the part used |
 | Portal on a platform order or gift-card payment | count 0 |
+| Portal "up to X%" | use the category rate from the breakdown |
+| Targeted coupon | add a row without it; the platform route may lose without it |
 | Coupon and tax | check whether tax is on the pre- or post-coupon price; if unknown, rank on the worse |
 
 ## Common mistakes
