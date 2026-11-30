@@ -9,7 +9,7 @@ description: Use when the user wants a xiaohongshu (小红书) keyword or topic 
 
 This is not a summary of "what the popular posts said" — it's a lightweight UGC qualitative research pipeline: search → diversify → inspect → corroborate → reach saturation → synthesize, extracting consensus, disagreement, recommendations, warnings, and recent changes from a representative sample of post bodies *and* comments. The key insight from testing this workflow: high-value practical information (corrections, price/hours updates, "don't bother" warnings) lives in comment threads, not post bodies, which skew toward selling the place/product/idea.
 
-Access — the access log, failure outcomes, stops and coverage — follows the shared rules in `references/access.md`. (Which route to use for 小红书 is decided by the caller's project rules.)
+Access — the access log, failure outcomes, stops and coverage — follows the shared rules in `references/access.md`. The 小红书 routes are in *Access* below; the caller's project rules still decide which tools are permitted.
 
 ## When to use
 
@@ -17,15 +17,36 @@ Access — the access log, failure outcomes, stops and coverage — follows the 
 - Route to a content-strategy skill instead when the request is about which formats/themes get more engagement, growing an account, or "什么内容爆款" — signals: 爆款/点赞/互动/涨粉/怎么做账号.
 - Only ask which is wanted when both sets of signals are clearly and strongly present in the same request.
 
+## Access
+
+Never read xiaohongshu with the user's everyday browser or their main account — automated reading there puts the account they actually use at risk of rate limits, verification or a ban.
+
+1. **xiaohongshu-mcp first.** Call `check_login_status`. Not logged in (`auth_required`) → stop and ask the user to log in themselves with their **secondary account** (scan `get_login_qrcode`, or the cookie import in `sites.md`); never log in for them, and don't switch to the browser for it.
+2. **Browser only when the MCP is broken at the start** — decided once, before the first search, from a tool or service failure rather than an answer from 小红书: the MCP tools aren't available in this session, the server can't be reached, or the opening `check_login_status` / `get_login_qrcode` errors or times out. Mid-run failures never switch routes (step 4). Then use the **browser-use** skill, but only through a dedicated agent browser the caller's project names (a wrapper command, or `BU_NAME`/`BU_CDP_URL`), logged in with the secondary account. This is the skill's named alternative route (`access.md` §3); log both attempts.
+3. **Otherwise stop and report**:
+   - No dedicated browser configured, it can't be reached, or it isn't logged in → stop. Never use browser-use's default connection, the everyday Chrome or the main account.
+   - `rate_limited`, `captcha` or `auth_required` on either route → end 小红书 access for this run and ask the user. These are answers from 小红书, not tool failures, so they never trigger the browser route. No captcha solving or workaround.
+4. **Mid-run failures**:
+   - Only `timeout`, `browser_error` and `content_incomplete` (`access.md` §2) are retryable, at most once per call — and only when that post covers an angle no other sampled post covers. If the same point is covered elsewhere (three posts on the same cash-back question, one times out), skip it and use the others.
+   - A post that ends failed — skipped without retry, or failed again after its retry — counts toward consecutive failures. After two in a row (two in the same parallel batch count) on the **MCP route**, run `check_login_status` once: "✅ 已登录" → continue, but if the next post fails too, end the run and report as below; "❌ 未登录" → `auth_required`; an error, timeout or unclear answer → end 小红书 access for this run and report what was read and that the cause (MCP service or platform) is unconfirmed. None of these switch to the browser.
+   - On the **browser route**, a bad session shows as the stop signals in `sites.md` (login redirect, captcha page); two failed posts in a row with no stop signal → end the run and report the same way.
+
+Per-route login checks, stop signals, coverage limits and recipes are in `sites.md` — read it before the first call.
+
+State in the digest which route was used (MCP or browser) and, per sampled post, what was actually read: body, loaded comments (how many of the stated total), or search-card text only — recorded as `access_log` and `coverage` per `references/access.md`.
+
 ## Workflow
 
+The steps below name the MCP tools; on the browser route, use the matching recipe step in `sites.md` and trace evidence by note id instead of `feed_id`.
+
 1. `search_feeds(keyword, sort_by=...)` returns a **candidate pool** of ~20-30 posts, not the final sample. Sorting by 最多点赞 alone skews toward one popular sub-angle — e.g. "西安亲子游" sorted by likes returns famous landmarks, not stroller access, kid-friendly hotels, or queue avoidance. If the pool looks narrow or one-note, run a second search with a different `sort_by` (综合 / 最新) to widen it.
-2. From the pool, select a sample covering different sub-angles, recency, and (where visible) differing opinions — not just the top N by likes. Call `get_feed_detail(feed_id, xsec_token)` for each selected post — required, not optional.
+2. From the pool, select a sample covering different sub-angles, recency, and (where visible) differing opinions — not just the top N by likes. Call `get_feed_detail(feed_id, xsec_token, load_all_comments=true)` for each selected post — required, not optional. Never pass `click_more_replies=true` (it can hang for 10 minutes; see `sites.md`).
    - `get_feed_detail` is the expensive step — don't detail the whole pool. Aim for roughly 8-12 detailed posts for a normal-breadth topic; fewer for a narrow one, more only if viewpoints stay under-covered.
    - Stop condition (saturation): keep adding detailed posts only while each new one introduces a new sub-angle, materially shifts confidence in an existing claim, or reveals a real disagreement. Stop once additional posts mostly repeat what's already covered.
    - Batch ~3 in parallel; the tool times out under higher concurrency.
-   - For each detailed post record `coverage` (`references/access.md` §4): `content` is `body` plus `loaded_comments` when comments came back; `comments.fetched` = comments returned (incl. replies), `comments.reported` = the post's comment count; posts known only from `search_feeds` are `search_card`. Log every call in `access_log`.
-   - A failed call is skipped by default. Retry once only if that post covered an angle no other sampled post covers — don't retry just because a call failed.
+   - For each detailed post record `coverage` (`references/access.md` §4): `content` is `body` plus `loaded_comments` when comments came back; `fetched`, `reported`, `unexpanded` and `exhaustive` are computed as in `sites.md` *Coverage limits*; posts known only from `search_feeds` are `search_card`. Log every call in `access_log`.
+   - Replies come back partial on the MCP route (first reply per thread). When a thread with many unexpanded replies carries a claim the digest relies on, say in the digest that its replies weren't read rather than treating the thread as settled.
+   - Failed calls follow *Access* step 4: retry once only for a retryable failure on a post with an angle no other sampled post covers; otherwise skip it — either way a post that ends failed counts toward the consecutive-failure check.
 3. Read comments for **information gain over the post body** — corrections, updated prices/hours, wait times, closures, alternatives, failed attempts, dissenting opinions, and the author's own replies. Comments like "求链接/好漂亮/收藏了" carry nothing — skip them, don't process every comment equally.
 4. Weigh every claim by how it's corroborated, not by how confidently it's stated:
    - multiple independent posts/comments agree → state as consensus. "Independent" means separately-arrived-at reports, not the same wording repeated, repost-like content, a templated marketing script, or several comments echoing one original claim — ten comments agreeing sounds like consensus, ten comments copying each other isn't.
