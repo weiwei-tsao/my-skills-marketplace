@@ -99,6 +99,15 @@
       "keywords": ["points", "miles", "award", "redemption", "avion", "asia-miles", "browser-use"]
     },
     {
+      "name": "cheapest-checkout",
+      "source": "./plugins/cheapest-checkout",
+      "version": "0.1.0",
+      "description": "Find the cheapest way to buy a specific product in Canada by stacking discount layers — store channel (incl. Uber Eats / DoorDash / Instacart storefronts), store and targeted promos, cashback portals, discounted gift cards, payment card, post-purchase protection — and rank routes by net cost.",
+      "author": { "name": "weiwei-tsao" },
+      "category": "finance",
+      "keywords": ["shopping", "deals", "cashback", "gift-cards", "rakuten", "aeroplan", "uber-eats", "instacart", "canada"]
+    },
+    {
       "name": "shortlist-crosscheck",
       "source": "./plugins/shortlist-crosscheck",
       "version": "0.2.0",
