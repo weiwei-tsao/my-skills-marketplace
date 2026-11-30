@@ -1,6 +1,6 @@
 ---
 name: cheapest-checkout
-description: Use when the user wants to buy a specific product and asks how to get it for the least money — "怎么买最划算", "哪里买最便宜", "能不能叠加折扣", "返利加礼品卡", "cheapest way to buy", "stack discounts" — or when writing the buy tips / "how to buy" section for a price-watch alert. Covers Canada-based shopping: store channels including Uber Eats / DoorDash / Instacart storefronts and Costco without a membership, targeted coupons, cashback portals (Rakuten, Aeroplan eStore), discounted gift cards, payment-card rewards, returns and price protection.
+description: Use when the user wants to buy a specific product and asks how to get it for the least money — "怎么买最划算", "哪里买最便宜", "能不能叠加折扣", "返利加礼品卡", "cheapest way to buy", "stack discounts" — or when writing the buy tips / "how to buy" section for a price-watch alert. Covers Canada-based shopping: store channels including Uber Eats / DoorDash / Instacart storefronts and Costco without a membership, targeted coupons, cashback portals (Rakuten, Great Canadian Rebates, Aeroplan eStore, Blue Rewards), discounted gift cards, payment-card rewards, returns and price protection.
 ---
 
 # Cheapest Checkout
@@ -42,6 +42,7 @@ Ask only for what blocks the ranking. Start researching with stated defaults rat
 | Gift card for the **platform** | an Uber gift card pays for Best Buy via Uber Eats |
 | Leftover gift-card balance | report as credit; net cost counts only the part used |
 | Portal on a platform order or gift-card payment | count 0 |
+| One portal checked | compare every portal in method.md layer 3 for that store (Rakuten, Great Canadian Rebates, Aeroplan eStore, Blue Rewards) |
 | Portal "up to X%" | use the category rate from the breakdown |
 | Targeted coupon | add a row without it; the platform route may lose without it |
 | Coupon and tax | check whether tax is on the pre- or post-coupon price; if unknown, rank on the worse |
