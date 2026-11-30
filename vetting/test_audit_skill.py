@@ -161,5 +161,40 @@ class ReviewedFindings(unittest.TestCase):
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
 
 
+class MarkdownCodeBlocks(unittest.TestCase):
+    """Code blocks in non-SKILL Markdown (e.g. sites.md recipes) get script rules."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def rules_in(self, notes: str):
+        plugin = write_plugin(self.root, extra={"skills/demo/sites.md": notes})
+        return [(f.rule, f.line) for f in a.audit(plugin).findings if f.file.endswith("sites.md")]
+
+    def test_fenced_code_is_script_scanned(self):
+        found = self.rules_in("# Notes\n\n```bash\ncat .env | head\n```\n")
+        self.assertIn(("dotenv-access", 4), found)
+
+    def test_prose_outside_fences_is_not_script_scanned(self):
+        found = self.rules_in("# Notes\n\nNever cat .env files.\n\n```\necho ok\n```\n")
+        self.assertNotIn("dotenv-access", [r for r, _ in found])
+
+
+class DeterministicWalk(unittest.TestCase):
+    def test_last_skill_md_in_sorted_order_sets_allowed_tools(self):
+        with tempfile.TemporaryDirectory() as d:
+            plugin = Path(d) / "demo"
+            for name, tools in (("b", "Read, Bash"), ("a", "Read")):  # create b first
+                p = plugin / "skills" / name / "SKILL.md"
+                p.parent.mkdir(parents=True)
+                p.write_text(f"---\nname: {name}\ndescription: x\nallowed-tools: {tools}\n---\n", encoding="utf-8")
+            rep = a.audit(plugin)
+            self.assertEqual((rep.skill_name, rep.allowed_tools), ("b", ["Read", "Bash"]))
+
+
 if __name__ == "__main__":
     unittest.main()

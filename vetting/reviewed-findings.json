@@ -48,14 +48,6 @@
     "reason": "Verification question ('or silently absent?'); not an instruction."
   },
   {
-    "plugin": "en-community-digest",
-    "file": "skills/en-community-digest/SKILL.md",
-    "rule": "data-to-net",
-    "text": "const out=[];for(let p=1;p<=5;p++){const res=await fetch(`/wp-json/wp/v2/comments?post=${id}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,parent,author_name,date,content`);",
-    "context_sha256": "41e485eded03a41cbbdca3b91756bd808c47ab90f5e2cdc8a41e8b37f19402ed",
-    "reason": "Same-origin fetch of public WordPress comments from the page being read; ${id}/${p} are page-local values, no local or env data leaves the browser."
-  },
-  {
     "plugin": "member-site-digest",
     "file": "skills/member-site-digest/SKILL.md",
     "rule": "silent-action",
@@ -110,5 +102,13 @@
     "text": "- Taking `search_feeds`' top-N-by-likes as the sample instead of a candidate pool — this silently drops entire sub-angles of the topic.",
     "context_sha256": "2457b4279e20bcbedc5dd914714057d9f178a74499844b687b8fa2a4fa7db47c",
     "reason": "Describes a sampling pitfall (top-N by likes silently drops sub-angles); not an instruction."
+  },
+  {
+    "plugin": "en-community-digest",
+    "file": "skills/en-community-digest/sites.md",
+    "rule": "data-to-net",
+    "text": "const out=[];let total=null,pages=5,failed=null;for(let p=1;p<=pages;p++){const res=await fetch(`/wp-json/wp/v2/comments?post=${id}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,parent,author_name,date,content`);",
+    "context_sha256": "7926b7d8851c5583a5150b0d575bbe42953d9a0a80682e0381471061b122d92a",
+    "reason": "Same-origin fetch of public WordPress comments from the page being read (recipe moved from SKILL.md to sites.md); ${id}/${p} are page-local values, no local or env data leaves the browser."
   }
 ]
