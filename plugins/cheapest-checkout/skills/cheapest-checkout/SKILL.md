@@ -1,6 +1,6 @@
 ---
 name: cheapest-checkout
-description: Use when the user wants to buy a specific product and asks how to get it for the least money — "怎么买最划算", "哪里买最便宜", "能不能叠加折扣", "返利加礼品卡", "cheapest way to buy", "stack discounts" — or when writing the buy tips / "how to buy" section for a price-watch alert. Covers Canada-based shopping: store channels including Uber Eats / DoorDash / Instacart storefronts and Costco without a membership, targeted coupons, cashback portals (Rakuten, Great Canadian Rebates, Aeroplan eStore, Blue Rewards), discounted gift cards, payment-card rewards, returns and price protection.
+description: Use when the user wants to buy a specific product and asks how to get it for the least money — "怎么买最划算", "哪里买最便宜", "能不能叠加折扣", "返利加礼品卡", "cheapest way to buy", "stack discounts" — or when any answer about a product's price will end with a buy recommendation, even if the request only says "调研价格", "查一下价格", "价格和评价", "值不值得买", "price research" — or when writing the buy tips / "how to buy" section for a price-watch alert or a product research doc. Covers Canada-based shopping: store channels including Uber Eats / DoorDash / Instacart storefronts and Costco without a membership, targeted coupons, cashback portals (Rakuten, Great Canadian Rebates, Aeroplan eStore, Blue Rewards), discounted gift cards, payment-card rewards, returns and price protection.
 ---
 
 # Cheapest Checkout
@@ -50,6 +50,8 @@ Ask only for what blocks the ranking. Start researching with stated defaults rat
 ## Common mistakes
 
 - Skipping Costco for lack of a membership.
+- Defaulting to one store (usually Amazon) when several sell at the same or similar price, and checking portals only for that store. A tie on shelf price is decided by portals and promos: check every portal for every tied store. Holiday portal boosts (e.g. Rakuten Walmart 2% → 15%) flip the ranking.
+- Reusing the store and portal choice from an earlier doc on a similar product instead of rebuilding the routes.
 - Applying a portal rate to an order placed in a delivery app or paid by gift card.
 - Earning card rewards twice: on the gift-card purchase and again on the order paid with it.
 - Earning portal or points on the tax-inclusive total.

@@ -1,6 +1,6 @@
 {
   "name": "cheapest-checkout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find the cheapest way to buy a specific product in Canada by stacking discount layers — store channel (incl. Uber Eats / DoorDash / Instacart storefronts), store and targeted promos, cashback portals, discounted gift cards, payment card, post-purchase protection — and rank routes by net cost.",
   "author": { "name": "weiwei-tsao" },
   "license": "MIT"
