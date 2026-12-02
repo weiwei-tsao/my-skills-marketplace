@@ -8,11 +8,11 @@ Never read 小红书 with the user's everyday browser or main account. Both rout
 
 Being logged in doesn't show *which* account is logged in. This check is part of preflight (`access.md` §6): run it before the first search, and again after any login or cookie import. Log it as its own `access_log` entry.
 
-- **Expected account**: the secondary account's nickname, and on the browser route optionally its 小红书号, as the caller's project records it. Accepted places are the project's memory, the env vars `XHS_SECONDARY_NICKNAME` / `XHS_SECONDARY_REDID`, or an uncommitted local file such as `CLAUDE.local.md`. Never write it into this skill's files. Prefer those places over a committed or public CLAUDE.md, and never suggest saving it there.
+- **Expected account**: the secondary account's nickname, and on the browser route optionally its 小红书号, as the caller's project records it. Accepted places are the project's memory, the env vars `XHS_SECONDARY_NICKNAME` / `XHS_SECONDARY_REDID`, or an uncommitted local file such as `CLAUDE.local.md`. Never write it into this skill's files. Don't read it from a committed or public CLAUDE.md, and never suggest saving it there. If one is found only there, treat it as not recorded and tell the user to move it.
 - **Nothing recorded**: before the first search, show the user the logged-in nickname (plus the 小红书号 on the browser route) and ask whether it is the secondary account.
   - Yes → it becomes the expected account for this run. Suggest the user record it in one of the places above, or the next run asks again.
-  - No → `wrong_account`.
-  - No answer (e.g. an unattended run) → `account_unconfirmed`; don't start.
+  - No → `auth_required` with `note: "wrong_account"`; stop (see *Mismatch* below).
+  - No answer (e.g. an unattended run) → `auth_required` with `note: "account_unconfirmed"`; stop and don't start.
 - **Read it**: MCP: `check_login_status` prints `用户名: <nickname>` under "✅ 已登录". Browser: see *Account* under the browser recipes; compare the 小红书号 too when one is recorded. Both verified 2026-12-01 (MCP v2.7.6).
 - **Mismatch, or no name shown** → `auth_required` with `note: "wrong_account"` or `"account_unconfirmed"`; stop, tell the user, and don't switch to the other route. Don't log out, switch accounts or re-import cookies yourself.
 - **Don't record nicknames**: write only the code (`wrong_account` / `account_unconfirmed`) into `access_log`, the digest and its JSON. Don't quote the `用户名` line, so neither account's name is written down.
@@ -23,7 +23,7 @@ Being logged in doesn't show *which* account is logged in. This check is part of
 
 - **Base / scope**: the local `xiaohongshu-mcp` server (tools `check_login_status`, `search_feeds`, `get_feed_detail`). Last verified 2026-11-29 on v2.7.6.
 - **Routes**: `search_feeds` → `get_feed_detail(feed_id, xsec_token, load_all_comments=true)`. The browser route below is used only when the MCP is broken at the start of the run (SKILL.md *Access* step 2) — never after a stop and never mid-run.
-- **Login**: needed. The user logs in with the secondary account by scanning `get_login_qrcode`. If the QR call times out (seen on v2.7.4–v2.7.6), the user may instead log in with the secondary account in the dedicated agent browser and import that session's cookies into the MCP's cookie file themselves. Never copy them from the everyday Chrome, where the main account is usually logged in. Never ask for cookie contents in chat, and never log in for them. Run the account check afterwards.
+- **Login**: needed. The user logs in with the secondary account by scanning `get_login_qrcode`. If the QR call times out (seen on v2.7.4–v2.7.6), the user may instead log in with the secondary account in the dedicated agent browser, or in another browser profile where only the secondary account has ever logged in, and import that session's cookies into the MCP's cookie file themselves. Never copy them from the everyday Chrome, where the main account is usually logged in. Never ask for cookie contents in chat, and never log in for them. Run the account check afterwards.
 - **Preflight**: `check_login_status`. "❌ 未登录" → `auth_required` (stop). "✅ 已登录" → run the account check above on the `用户名` line; it is `ok` only when that passes.
 - **Stop signals**: not logged in (`auth_required`). The MCP's detail tool does not detect captcha pages, so a session that has gone bad shows up as detail calls returning 0 comments where the post plainly has some. Classify such a call as `content_incomplete`; SKILL.md *Access* step 4 decides whether to retry it, and its MCP-route session check decides between continuing, `auth_required`, and ending the run.
 - **Coverage limits**:
