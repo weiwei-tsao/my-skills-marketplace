@@ -8,7 +8,7 @@ Check them in this order. A route is one choice per layer.
 
 **Find the sellers first.** Search the exact model number (Google / Google Shopping) to list who sells it new, then check each of those plus the stores below. A store that doesn't carry the model is recorded as "not sold" and dropped. A store that blocks automated reading (bot check, login, address) is recorded as "blocked" after one try and moved on from; it is not dropped from the answer.
 
-**Every candidate store gets its own layers.** Any store whose price is within about 10% of the lowest, or within what its best portal could pay back, stays a candidate, and layers 2–5 are checked for **each** of them. Do not pick a store before its portals are checked: when shelf prices tie, the portal decides. Don't carry a store or portal choice over from an earlier doc on a similar product.
+**Every candidate store gets its own layers.** Any store whose price is within about 10% of the lowest gets layers 2–5 checked in full. A store above that is dropped only after a quick check of layer 2 (coupons, platform coupons) and layer 4 (discounted gift cards) shows nothing that could close the gap. Do not pick a store before its portals are checked: when shelf prices tie, the portal decides. Don't carry a store or portal choice over from an earlier doc on a similar product.
 
 | # | Layer | Where to look (Canada) | Notes |
 |---|---|---|---|
