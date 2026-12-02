@@ -34,23 +34,52 @@ in [README.zh-CN.md](README.zh-CN.md).
 
 ## Available Plugins and Skills
 
-The current catalog includes these plugin bundles. For Claude Code, each row is
-installed as a plugin from the marketplace. For Codex, `install-codex-skills.sh`
-discovers and links the individual `skills/*` directories inside those bundles.
+The current catalog includes these plugin bundles, grouped by what they are for.
+For Claude Code, each row is installed as a plugin from the marketplace. For
+Codex, `install-codex-skills.sh` discovers and links the individual `skills/*`
+directories inside those bundles.
+
+### Engineering workflow
 
 | Plugin | Category | Purpose | Requires |
 | --- | --- | --- | --- |
-| `a11y-audit` | quality | Accessibility audit support for WCAG 2.1/2.2 checks. | — |
-| `git-commit` | workflow | Runs the repo's quality checks, drafts a one-line commit message that follows the repo's own conventions, and commits staged changes. | — |
 | `project-context` | workflow | Initializes and refreshes `.claude/` project infrastructure. | — |
+| `git-commit` | workflow | Runs the repo's quality checks, drafts a one-line commit message that follows the repo's own conventions, and commits staged changes. | — |
 | `ai-engineering-workspace` | workflow | Ticket suite: workspace scaffolding, phase-gated ticket workflow, structured bug fix, cross-session handoff, and ticket completion knowledge extraction — five skills, each usable standalone where applicable. | Optional: `git-commit`, `weiwei-notes`, `system-design-coach` |
+| `a11y-audit` | quality | Accessibility audit support for WCAG 2.1/2.2 checks. | — |
+
+### Learning and writing
+
+| Plugin | Category | Purpose | Requires |
+| --- | --- | --- | --- |
 | `system-design-coach` | learning | Supports system design study through roadmaps, drills, and answer review. | — |
 | `weiwei-notes` | writing | Turns discussions, debugging sessions, or ticket analysis into notes/blog articles in Weiwei's writing style. | Optional: `WEIWEI_PROMPTS_PATH` env var (style source file) |
-| `xhs-topic-digest` | research | Summarizes what xiaohongshu (小红书) posts and comments actually say about a keyword: consensus, disagreements, recommendations, warnings. | xiaohongshu MCP server |
+
+### Everyday research and decisions
+
+These skills form a chain: find what people say → check a shortlist → decide how
+to buy or redeem.
+
+```text
+find                   check                    buy / redeem
+xhs-topic-digest       shortlist-crosscheck     cheapest-checkout
+en-community-digest                             award-vs-cash-check
+member-site-digest
+```
+
+| Plugin | Category | Purpose | Requires |
+| --- | --- | --- | --- |
+| `xhs-topic-digest` | research | Summarizes what xiaohongshu (小红书) posts and comments actually say about a keyword: consensus, disagreements, recommendations, warnings. | xiaohongshu MCP server logged in with a secondary account; fallback: a dedicated `browser-use` browser on the same account |
 | `en-community-digest` | research | English community digest from Reddit, RedFlagDeals, Doctor of Credit, and Danny Deal Guru, with traceable evidence; companion to `xhs-topic-digest`. | `browser-use` skill |
 | `member-site-digest` | research | Distills members-only forums (美卡论坛, 悠卡, 悠酒) through the user's logged-in browser: topic research, full-thread reads, incremental updates. | `browser-use` skill + logged-in Chrome |
 | `shortlist-crosscheck` | research | Verifies an existing shortlist across platforms (identity, availability, ratings, red flags) and screens each item ✅/⚠️/❌. | `browser-use` skill, `en-community-digest` |
+| `cheapest-checkout` | finance | Finds the cheapest way to buy a product in Canada by stacking channel, promos, cashback portal, discounted gift cards, payment card and after-purchase layers; `calc.py` ranks the routes. | `browser-use` skill |
 | `award-vs-cash-check` | finance | Prices the cash fare against an award redemption and computes value per point before redeeming. | `browser-use` skill |
+
+The four research skills share one set of page-access rules (access log, stop
+outcomes, coverage): each ships an identical `references/access.md`, and
+`vetting/test_shared_access.py` fails when the copies drift. Edit all four
+together.
 
 The source of truth for the list is
 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json).
