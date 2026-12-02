@@ -31,23 +31,49 @@ Codex 都提供清晰的审核、安装和更新流程。
 
 ## 当前插件与 Skills
 
-当前 catalog 包含这些 plugin bundles。对 Claude Code 来说，每一行都是 marketplace
-里可安装的 plugin；对 Codex 来说，`install-codex-skills.sh` 会发现并链接这些
-bundle 内部的各个 `skills/*` 目录。
+当前 catalog 包含这些 plugin bundles，按用途分组。对 Claude Code 来说，每一行都是
+marketplace 里可安装的 plugin；对 Codex 来说，`install-codex-skills.sh` 会发现并链接
+这些 bundle 内部的各个 `skills/*` 目录。
+
+### 工程工作流
 
 | 插件 | 分类 | 用途 | 依赖 |
 | --- | --- | --- | --- |
-| `a11y-audit` | quality | 辅助进行 WCAG 2.1/2.2 可访问性审计。 | — |
-| `git-commit` | workflow | 运行仓库自己的质量检查，按该仓库的提交习惯起草一行提交信息，并提交 staged changes。 | — |
 | `project-context` | workflow | 初始化和刷新项目中的 `.claude/` 基础设施。 | — |
+| `git-commit` | workflow | 运行仓库自己的质量检查，按该仓库的提交习惯起草一行提交信息，并提交 staged changes。 | — |
 | `ai-engineering-workspace` | workflow | Ticket 全家桶：工作区脚手架、阶段门控 ticket 流程、结构化 bug 修复、跨会话 handoff、ticket completion 知识沉淀 —— 五个 skill，可按场景单独使用。 | 可选：`git-commit`、`weiwei-notes`、`system-design-coach` |
+| `a11y-audit` | quality | 辅助进行 WCAG 2.1/2.2 可访问性审计。 | — |
+
+### 学习与写作
+
+| 插件 | 分类 | 用途 | 依赖 |
+| --- | --- | --- | --- |
 | `system-design-coach` | learning | 通过路线图、case drill 和答案 review 辅助学习系统设计。 | — |
 | `weiwei-notes` | writing | 把讨论、排查过程或 ticket 分析整理成 Weiwei 风格的笔记 / blog 文章（结论先行、根因导向、中英混合）。 | 可选：环境变量 `WEIWEI_PROMPTS_PATH`（风格源文件） |
-| `xhs-topic-digest` | research | 总结小红书某个关键词下笔记和评论的实际内容：共识、分歧、推荐、避坑。 | 小红书 MCP 服务 |
+
+### 生活调研与决策
+
+这几个 skill 是一条链：先找大家怎么说 → 再核实候选清单 → 最后决定怎么买或怎么兑换。
+
+```text
+找资料                 核实清单                 下单 / 兑换
+xhs-topic-digest       shortlist-crosscheck     cheapest-checkout
+en-community-digest                             award-vs-cash-check
+member-site-digest
+```
+
+| 插件 | 分类 | 用途 | 依赖 |
+| --- | --- | --- | --- |
+| `xhs-topic-digest` | research | 总结小红书某个关键词下笔记和评论的实际内容：共识、分歧、推荐、避坑。 | 用小号登录的小红书 MCP 服务；备用：同一小号登录的专用 `browser-use` 浏览器 |
 | `en-community-digest` | research | 英文社区摘要（Reddit、RedFlagDeals、Doctor of Credit、Danny Deal Guru），证据可追溯；与 `xhs-topic-digest` 配套。 | `browser-use` skill |
 | `member-site-digest` | research | 用登录态浏览器提炼会员站内容（美卡论坛、悠卡、悠酒）：主题研究、长帖通读、追更新。 | `browser-use` skill + 已登录的 Chrome |
 | `shortlist-crosscheck` | research | 对已有候选清单做跨平台核实（是否存在、是否可用、评分、风险），逐项给出 ✅/⚠️/❌。 | `browser-use` skill、`en-community-digest` |
+| `cheapest-checkout` | finance | 在加拿大买某件商品时，叠加渠道、店铺促销、返现网站、打折礼品卡、信用卡、售后六层，找出最便宜的买法；`calc.py` 给各路线排序。 | `browser-use` skill |
 | `award-vs-cash-check` | finance | 兑换前对比同日现金票价与里程票成本，计算每点价值。 | `browser-use` skill |
+
+四个 research skill 共用一套页面访问规则（访问日志、停止条件、覆盖率）：各自带一份
+相同的 `references/access.md`，副本不一致时 `vetting/test_shared_access.py` 会失败，
+修改时四份要一起改。
 
 权威列表以
 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) 为准。
