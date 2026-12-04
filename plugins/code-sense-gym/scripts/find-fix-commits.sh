@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# List a ticket's merged fix commits on a repo's default branch, oldest first.
+#
+# usage: find-fix-commits.sh <repo-dir> <TICKET-ID>
+#
+# stdout, one line per commit, tab-separated:
+#   <sha>  <kind: merge|commit>  <commit date YYYY-MM-DD>  <base: first parent>
+# The repo's pre-fix baseline is the base of the first line.
+# Answer per line: `git diff <base> <sha>` (merge) or `git show <sha>` (commit).
+#
+# Only the default branch's first-parent line is searched, so commits on
+# unmerged branches are never returned. Local git only; no network.
+#
+# exit: 0 found, 3 none found, 2 usage error / not a git repo / no default branch
+set -euo pipefail
+
+repo=${1:-}; id=${2:-}
+if [ -z "$repo" ] || [ -z "$id" ]; then
+  echo "usage: find-fix-commits.sh <repo-dir> <TICKET-ID>" >&2; exit 2
+fi
+if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+  echo "not a git repo: $repo" >&2; exit 2
+fi
+
+default=""
+if ref=$(git -C "$repo" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null); then
+  default=${ref#origin/}
+  git -C "$repo" rev-parse --verify --quiet "refs/heads/$default" >/dev/null || default="$ref"
+else
+  for b in main master; do
+    if git -C "$repo" rev-parse --verify --quiet "refs/heads/$b" >/dev/null; then default=$b; break; fi
+  done
+fi
+if [ -z "$default" ]; then
+  echo "no default branch found in $repo (no origin/HEAD, main or master)" >&2; exit 2
+fi
+
+# Escape regex metacharacters in the ID, then require a non-alphanumeric
+# boundary before it and a non-digit after it (DEMO-1 must not match DEMO-12).
+id_re=$(printf '%s' "$id" | sed 's/[][\.*^$+?(){}|]/\\&/g')
+pattern="(^|[^A-Za-z0-9])${id_re}([^0-9]|$)"
+
+out=$(git -C "$repo" log "$default" --first-parent --reverse -E --grep="$pattern" \
+        --format='%H %P%x09%cs')
+[ -z "$out" ] && exit 3
+
+printf '%s\n' "$out" | while IFS=$'\t' read -r hashes date; do
+  set -- $hashes
+  sha=$1; base=${2:-}
+  if [ "$#" -ge 3 ]; then kind=merge; else kind=commit; fi
+  printf '%s\t%s\t%s\t%s\n' "$sha" "$kind" "$date" "$base"
+done

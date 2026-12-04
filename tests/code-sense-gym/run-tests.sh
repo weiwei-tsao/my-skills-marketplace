@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Tests for plugins/code-sense-gym/scripts/find-fix-commits.sh against a fresh fixture.
+# usage: run-tests.sh <work-dir>      (<work-dir>/fx is rebuilt on every run)
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
+SCRIPT="$ROOT/plugins/code-sense-gym/scripts/find-fix-commits.sh"
+WORK=${1:?usage: run-tests.sh <work-dir>}
+mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
+rm -rf "$WORK/fx"
+bash "$HERE/fixture/build.sh" "$WORK/fx" >/dev/null || { echo "fixture build failed"; exit 1; }
+API="$WORK/fx/repos/api"; WEB="$WORK/fx/repos/web"
+
+pass=0; fail=0
+check() { # check <name> <condition-result 0/1> [detail]
+  if [ "$2" = 0 ]; then pass=$((pass+1)); echo "ok   $1"; else fail=$((fail+1)); echo "FAIL $1 ${3:-}"; fi
+}
+run() { OUT=$(bash "$SCRIPT" "$@" 2>/dev/null); CODE=$?; }
+
+# 1. merge commit on main
+run "$API" DEMO-1
+sha=$(printf '%s\n' "$OUT" | cut -f1); kind=$(printf '%s\n' "$OUT" | cut -f2); base=$(printf '%s\n' "$OUT" | cut -f4)
+lines=$(printf '%s' "$OUT" | grep -c . || true)
+exp_base=$(git -C "$API" rev-parse "$sha^1" 2>/dev/null)
+[ "$CODE" = 0 ] && [ "$lines" = 1 ] && [ "$kind" = merge ] && [ "$base" = "$exp_base" ]
+check "api DEMO-1: one merge commit, base = first parent" $? "(code=$CODE lines=$lines kind=$kind)"
+
+# 2. prefix case: DEMO-12 must not appear
+d12=$(git -C "$API" log main --format=%H --grep='DEMO-12')
+printf '%s\n' "$OUT" | grep -q "$d12"; [ $? != 0 ] && [ "$CODE" = 0 ]
+check "api DEMO-1: DEMO-12 commit not included" $?
+
+# 3. unmerged branch excluded
+run "$API" DEMO-3
+[ "$CODE" = 3 ]; check "api DEMO-3: unmerged branch -> exit 3" $? "(code=$CODE)"
+
+# 4. non-adjacent commits, oldest first, default branch master with no remote
+run "$WEB" DEMO-1
+lines=$(printf '%s' "$OUT" | grep -c . || true)
+kinds=$(printf '%s\n' "$OUT" | cut -f2 | tr '\n' ' ')
+dates=$(printf '%s\n' "$OUT" | cut -f3 | tr '\n' ' ')
+first=$(printf '%s\n' "$OUT" | head -1 | cut -f1); base1=$(printf '%s\n' "$OUT" | head -1 | cut -f4)
+exp_base1=$(git -C "$WEB" rev-parse "$first^" 2>/dev/null)
+[ "$CODE" = 0 ] && [ "$lines" = 2 ] && [ "$kinds" = "commit commit " ] && [ "$dates" = "2026-10-02 2026-10-04 " ] && [ "$base1" = "$exp_base1" ]
+check "web DEMO-1: two commits oldest first, base = parent of first" $? "(code=$CODE lines=$lines kinds=$kinds dates=$dates)"
+
+# 5. nothing found
+run "$WEB" DEMO-404
+[ "$CODE" = 3 ]; check "web DEMO-404: exit 3" $? "(code=$CODE)"
+
+# 6. not a repo
+mkdir -p "$WORK/not-a-repo"
+run "$WORK/not-a-repo" DEMO-1
+[ "$CODE" = 2 ]; check "not a repo: exit 2" $? "(code=$CODE)"
+
+total=$((pass+fail))
+if [ "$fail" = 0 ]; then echo "PASS $pass/$total"; else echo "FAIL $fail/$total"; exit 1; fi
