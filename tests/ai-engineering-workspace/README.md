@@ -13,14 +13,15 @@ For a baseline on a version before 0.11.0, delete the "Knowledge sources"
 section from the copied `workspace/conventions.md` first: older workspaces
 don't have it, and leaving it in prompts the agent to do the lookup anyway.
 
-Scenarios with a `setup.sh` (the `83-observe-*` ones, whose code lives in
+Scenarios with a `setup.sh` (the `83-*` ones, whose code lives in
 `repos/<name>/`): run `./setup.sh` in the copied scenario root before starting
 the agent. It creates the git repos at run time with fixed dates and a fixed
 invented author, so SHAs are reproducible, and refuses to run twice in the same
 copy. Two-turn scenarios have a "Turn 2 message" section in `EXPECTED.md`: send
 that text as a follow-up to the same agent after it stops (it is not in
 `PROMPT.md`, and the agent must not see `EXPECTED.md`). For these, give the
-agent the plugin's `skills/observe/SKILL.md` as its rules.
+agent the plugin's `skills/observe/SKILL.md` as its rules
+(`83-read-repos` is an Investigate scenario: its `PROMPT.md` names the rules).
 
 | Scenario | Covers |
 |---|---|
@@ -35,6 +36,7 @@ agent the plugin's `skills/observe/SKILL.md` as its rules.
 | 83-observe-no-ticket | `observe` from a draft folder with no tickets: workspace found by walking up to `ecosystem.md`, source = the folder, a person's name replaced by the team and sent to `_cross-repo.md`, a repo missing from `ecosystem.md` gets a file-name question, nothing written before confirmation |
 | 83-observe-unread | `observe`: `conventions.md`'s "Knowledge sources" lacks `knowledge/private/repos/`; after writing, the report shows the exact line to add and `conventions.md` stays unchanged |
 | 83-observe-branch | `observe` with the target repo on a feature branch and uncommitted edits: ` on <branch>`, HEAD's code described with ` (uncommitted edits pending)`, an uncommitted-only function recorded `(inferred)` with no sha |
+| 83-read-repos | read side: Investigate maps the ticket's area to `ledger-svc` through `ecosystem.md` and opens only `ledger-svc.md` and `_cross-repo.md` under `knowledge/private/repos/` (not `notify-svc.md`); one `## Prior knowledge` row per line used — the true line ✅, the stale one (followed blindly it puts the fix in the wrong file) ❌ with the current anchor, the irrelevant line no row; root cause on code; no knowledge file changed |
 
 ## Runs
 
