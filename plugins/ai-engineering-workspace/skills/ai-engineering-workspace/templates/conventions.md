@@ -29,11 +29,12 @@ Command: <fill in>
 ## Knowledge sources
 
 <!-- Cross-ticket knowledge that /ai-engineering-workspace:ticket-investigate
-     consults first, as leads (never as evidence). List each index file and
-     what its entries point to; the agent reads the index and opens only the
-     entries that match the ticket. If this section is missing, it uses
-     complete-ticket's index below when it exists. Add your own indexes,
-     e.g. a findings file organised by domain. -->
+     consults first, as leads (never as evidence). An entry may be an index
+     file or a directory; say what it holds or points to. The agent reads
+     each index and opens only the entries that match the ticket, and from a
+     directory only the files for the ticket's repos. If this section is
+     missing, it uses both default entries below when they exist. Add your
+     own indexes, e.g. a findings file organised by domain. -->
 
 - `knowledge/private/repo-relationships-index.md` — complete-ticket repo relationship index; entries link to `knowledge/private/repo-relationships/<TICKET-ID>.md`
 - `knowledge/private/repos/` — repo observations, one file per repo (written by observe); open only the files for this ticket's repos

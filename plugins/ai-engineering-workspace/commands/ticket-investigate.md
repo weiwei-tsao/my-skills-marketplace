@@ -75,8 +75,10 @@ code.
    starts as `draft`). Record step 1 under `## Prior knowledge`, adding the
    section if the file predates it: one row per document opened, or one line
    saying nothing matched. A `knowledge/private/repos/` file is the
-   exception: one row per line used, each re-checked, and one "not used" row
-   for a file opened with nothing relevant. Keep it short: put raw output in
+   exception: one row per line used, each re-checked; lines not used get no
+   row. "Not used" is only the single row for such a file opened with
+   nothing relevant. A correction and the line it supersedes share one row,
+   for the correction. Keep it short: put raw output in
    `$WORKSPACE_ROOT/tickets/$ARGUMENTS/evidence/` and index it under
    `## Evidence`, per `ticket-workflow`'s "Evidence". A self-contained deep
    dive (a route comparison, a per-repo analysis) may go in

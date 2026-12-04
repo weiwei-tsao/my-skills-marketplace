@@ -486,7 +486,10 @@ what is true now.
   the document says, not the code around it: if every claim it makes still
   holds, it is ✅ even when nearby code it never mentions has changed. For a
   `knowledge/private/repos/` file (repo observations), the mark judges each
-  line used, not the file: its lines are unrelated to each other.
+  line used, not the file: its lines are unrelated to each other. Lines not
+  used get no row; "not used" is only the single row for such a file opened
+  with nothing relevant. A correction and the line it supersedes share one
+  row, for the correction.
 - **A document is not an anchor.** A material claim whose only support is a
   consulted document lacks positive evidence (HARD_FAIL source 1), however
   confident the document sounds.
