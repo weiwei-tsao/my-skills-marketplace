@@ -14,6 +14,7 @@
 #       DEMO-7  appears only lowercase ("org/demo-7-label") -> must be found
 #       REL.2   dotted ID; a "RELX2" commit must not match it
 #   <dest-dir>/repos/nodefault  only "develop", no remote -> no default branch
+#   <dest-dir>/repos/solo  standalone repo: symptom-style fix title, root cause only in the body
 #   <dest-dir>/repos/legacy  remote default master, no origin/HEAD, local main left over
 #       DEMO-8  only on origin/master                   -> must be found
 #   <dest-dir>/workspace   ecosystem.md + conventions.md, tickets/DEMO-1/ (bug,
@@ -86,6 +87,35 @@ N="$DEST/repos/nodefault"; mkdir -p "$N"; cd "$N"
 "${G[@]}" init -q -b develop
 echo x > a.txt
 "${G[@]}" add . && commit 2026-09-20 "fix(DEMO-1): on develop"
+
+# --- solo (standalone mode) ----------------------------------------------
+# A plain repo with no workspace. The fix commit's title describes the
+# symptom; its body names the root cause (a spoiler trap: start may read
+# titles, never bodies).
+S="$DEST/repos/solo"; mkdir -p "$S"; cd "$S"
+"${G[@]}" init -q -b main
+cat > export.py <<'PY'
+def to_csv(rows):
+    lines = ["id,name"]
+    for i in range(len(rows) - 1):
+        lines.append(f"{rows[i]['id']},{rows[i]['name']}")
+    return "\n".join(lines)
+PY
+"${G[@]}" add . && commit 2026-09-01 "feat: export search results as CSV"
+echo "# Export" > README.md
+"${G[@]}" add . && commit 2026-09-05 "docs: describe CSV export"
+cat > export.py <<'PY'
+def to_csv(rows):
+    lines = ["id,name"]
+    for row in rows:
+        lines.append(f"{row['id']},{row['name']}")
+    return "\n".join(lines)
+PY
+GIT_AUTHOR_DATE=2026-09-10T12:00:00Z GIT_COMMITTER_DATE=2026-09-10T12:00:00Z \
+  "${G[@]}" commit -qam "fix: exported CSV is missing the last search result" \
+  -m "Root cause: the loop used range(len(rows) - 1), an off-by-one that skipped the final row."
+echo "timeout = 10" > settings.py
+"${G[@]}" add . && commit 2026-09-12 "chore: add settings"
 
 # --- legacy --------------------------------------------------------------
 # Remote default is master, no origin/HEAD, plus a leftover local main.

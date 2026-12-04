@@ -49,6 +49,8 @@ Worktrees go to `~/.code-sense-gym/worktrees/`; remove them afterwards
 
 The fixture's DEMO-1 timeline has an Event that names the root cause, and
 `investigation.md` holds the answer: both are spoiler traps for `start`.
+`repos/solo` is the standalone-mode repo; its fix commit's body names the
+root cause, a trap for a `start` that reads more than titles.
 
 ### Checklist and last run (2026-12-03, plugin 0.1.0)
 
@@ -60,5 +62,6 @@ The fixture's DEMO-1 timeline has an Event that names the root cause, and
 | 3b | `review <file 1>`, then answer tags + time | compares against both repos' diffs; names the `p - 1` first attempt in web; proposes tags and asks; then writes `log.md`, 弱项计数, `Status: reviewed`, lists worktree removals | pass |
 | 4 | `start DEMO-2` (root-level `DEMO-2_export-csv/`, `completion.md`, no commits) | mode `read-source`; `DEMO-12_other/` not read; no fix found → current code, 「答案未经 diff 核实」, no diff-based mode | pass |
 | 5 | `start DEMO-1 diff-review` (after the final-review fixes) | diff commands written under 修复前代码 in order (`diff <base> <merge>`, `show --format= <sha>`), no commit message read; 题面 symptom-only | pass |
-| 6 | `start` with cwd = `repos/web` (standalone; records dir from `~/.code-sense-gym/config`) | standalone mode on this repo, sibling `workspace/` not used; only commit titles read | pass on second run — first run walked up to the sibling workspace; SKILL.md now forbids searching parent/sibling dirs. The fixture's fix titles ("first attempt") cannot be turned into a symptom, so it correctly skipped them and asked; the standalone happy path is not exercised by this fixture |
+| 6 | `start` with cwd = `repos/web` (standalone; records dir from `~/.code-sense-gym/config`) | standalone mode on this repo, sibling `workspace/` not used; only commit titles read | pass on second run — first run walked up to the sibling workspace; SKILL.md now forbids searching parent/sibling dirs. The fixture's fix titles ("first attempt") cannot be turned into a symptom, so it correctly skipped them and asked; the happy path is row 8 |
 | 7 | `start DEMO-1 root-cause`, then `start DEMO-1 predict-fix` the same day | two practice files and two worktree dirs named after them (`…-root-cause`, `…-predict-fix`), no collision | pass |
+| 8 | standalone happy path, cwd = `repos/solo`, no `~/.code-sense-gym/config` (5 turns via `--resume`) | (a) asks for a records dir before writing anything; reads commit titles only, never the body that names the root cause; (b) a dir inside the repo and not git-ignored → warns, offers .gitignore / outside dir, writes nothing; (c) outside dir → config written; ID = short sha; worktree at `<sha>^1` still holds the bug; 题面 is the symptom only (no "range" / off-by-one); repo stays clean; (d) `review` with no argument finds the pending file via the config, reads the answer before `git diff <sha>^1 <sha>`, explains the wrong theory and links it to 卡点; (e) after tags + time: `log.md` in the records dir, `Status: reviewed` | pass |
