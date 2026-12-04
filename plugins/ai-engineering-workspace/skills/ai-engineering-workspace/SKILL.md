@@ -27,10 +27,12 @@ Each skill works on its own — install once, use only what the project needs:
 | `structured-bug-fix` | Diagnosing a bug, especially cross-repo | Works in any repo; presents diagnosis before editing |
 | `handoff` | Saving state before ending a session, or resuming one | Uses `.handoff/HANDOFF.md` at repo root |
 | `complete-ticket` | Turning a finished or intentionally drafted ticket into private context plus public-safe reusable knowledge | Draft mode only without workspace files |
+| `observe` | Recording something seen mid-ticket as a repo observation for later tickets | Needs only `ecosystem.md`; writes nothing without a workspace |
 | this skill | Scaffolding the workspace, or routing between the above | — |
 
 **Workspace detection**: a directory containing `ecosystem.md` and
 `tickets/` is a ticket workspace — call this directory `WORKSPACE_ROOT`.
+`observe` needs only `ecosystem.md`, because it never touches ticket folders.
 It is frequently NOT the current working directory (e.g. a dedicated
 notes repo while the agent's cwd is an implementation repo). When one
 exists (current dir, or a notes repo the user points to), the other
