@@ -66,12 +66,16 @@ would-be lines so the user can keep them elsewhere.
 
 **Missing directory or file:** created as part of the confirmed write; the
 confirmation view shows the new path. No remembered state, no separate
-prompt. A new file starts with:
+prompt. A new file starts with the heading, a blank line, the format note,
+and one blank line before the first observation. `<repo>` is the file name
+without `.md`, so `_cross-repo.md` starts with `# _cross-repo`:
 
 ```
 # <repo>
 
 <!-- Repo observations: what was seen, where, when. Leads, not evidence. Append-only. -->
+
+- <first observation line>
 ```
 
 ## Line format
@@ -130,10 +134,16 @@ Git in the target repo is read-only: `rev-parse`, `status`, `diff`,
 2. **Extract.** From what the user pointed at, write the smallest set of
    lines that can each be checked on their own. A longer analysis becomes
    several lines, each with a `see` link back to it. The analysis stays where
-   it is; don't copy it.
+   it is; don't copy it. Each proposed line restates something the user
+   pointed at, split into checkable parts as needed — nothing else.
 3. **Check** each line against the current code or source: read or grep the
    anchor at HEAD. If it can't be checked, mark it `(inferred)` or use the
    `no anchor — searched` form. Never present a guess as checked.
+   - The checks are evidence for the extracted lines: they become a line's
+     anchor or search boundary, never new lines. If a check turns up
+     something notable the source didn't say, mention it in one sentence
+     under the proposal as an offer ("I also noticed X — want it
+     recorded?"), never as a numbered line.
    - A negative statement ("not read from X", "no consumer") taken from the
      analysis is never copied as-is. If your check confirmed the absence,
      write it as `no anchor — searched <files and search run>` with `@sha`;
@@ -181,6 +191,8 @@ knowledge/private/repos/orders-api.md  (new file)
 knowledge/private/repos/_cross-repo.md  (existing)
   3. - The growth team owns the promo-code admin screens — ref: ABC-42 ticket comment of 2026-11-18 — observed 2026-11-20, ABC-42
 
+I also noticed `apply_discount` rounds before tax — want it recorded?
+
 Confirm all, or confirm / edit / drop by number.
 ```
 
@@ -193,6 +205,7 @@ Confirm all, or confirm / edit / drop by number.
 | Adding the HEAD sha to an `(inferred)` line | The sha says "checked against this commit". An unchecked line carrying one is a guess dressed as checked. |
 | Re-checking or "fixing" unrelated lines in the file | Only the anchors in this request are compared. Touching others is recording without being asked. |
 | Copying the whole analysis into the knowledge file | It creates a second copy that drifts. Split into checkable lines with `see` links. |
+| Turning your own verification searches into extra lines ("no other repo calls this", one "no schedule found" line per repo grepped) | The user decides what is recorded. Checks are evidence for the lines they pointed at; offer anything new in one sentence, unnumbered. |
 | Writing a person's name ("Sam on the platform team owns this") | Private data. Use the team or role. |
 | Editing `conventions.md` to add the knowledge source | Not this skill's file. Show the line to add in the report; the user adds it. |
 | Running `git init` / `add` / `commit` on `knowledge/`, or `stash` / `checkout` in the target repo | No git writes at all. Read HEAD with `git show HEAD:<path>` instead of changing the working tree. |
