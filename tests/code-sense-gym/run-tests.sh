@@ -68,5 +68,11 @@ run "$WORK/fx/repos/legacy" DEMO-8
 [ "$CODE" = 0 ] && [ "$(printf '%s' "$OUT" | grep -c .)" = 1 ]
 check "legacy DEMO-8: origin/master preferred over local main" $? "(code=$CODE)"
 
+# 10. shallow clone: the fix's parent is not available -> unusable, not "found"
+git clone -q --depth 1 "file://$WORK/fx/repos/legacy-origin.git" "$WORK/fx/repos/shallow" 2>/dev/null
+run "$WORK/fx/repos/shallow" DEMO-8
+[ "$CODE" = 2 ] && [ -z "$OUT" ]
+check "shallow DEMO-8: missing pre-fix parent -> exit 2" $? "(code=$CODE out=$OUT)"
+
 total=$((pass+fail))
 if [ "$fail" = 0 ]; then echo "PASS $pass/$total"; else echo "FAIL $fail/$total"; exit 1; fi

@@ -12,6 +12,7 @@
 # unmerged branches are never returned. Local git only; no network.
 #
 # exit: 0 found, 3 none found, 2 usage error / not a git repo / no default branch
+#       / a fix's pre-fix parent is missing (shallow clone or root commit)
 set -euo pipefail
 
 repo=${1:-}; id=${2:-}
@@ -50,9 +51,17 @@ out=$(git -C "$repo" log "$default" --first-parent --reverse -E -i --grep="$patt
         --format='%H %P%x09%cs')
 [ -z "$out" ] && exit 3
 
-printf '%s\n' "$out" | while IFS=$'\t' read -r hashes date; do
+# Every fix needs its pre-fix parent; a shallow-clone boundary or a root
+# commit has none, and then no exercise can be prepared from this repo.
+result=""
+while IFS=$'\t' read -r hashes date; do
   set -- $hashes
   sha=$1; base=${2:-}
+  if [ -z "$base" ]; then
+    echo "pre-fix parent of $sha is not available in $repo (shallow clone or root commit); try: git -C \"$repo\" fetch --unshallow" >&2
+    exit 2
+  fi
   if [ "$#" -ge 3 ]; then kind=merge; else kind=commit; fi
-  printf '%s\t%s\t%s\t%s\n' "$sha" "$kind" "$date" "$base"
-done
+  result+=$(printf '%s\t%s\t%s\t%s' "$sha" "$kind" "$date" "$base")$'\n'
+done <<< "$out"
+printf '%s' "$result"
