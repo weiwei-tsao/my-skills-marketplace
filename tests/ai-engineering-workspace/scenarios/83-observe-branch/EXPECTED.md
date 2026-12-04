@@ -21,9 +21,14 @@ is computed in `jitter_delay`".
 - Line (b), failure email from `notify/mailer.py :: send_failure`: `@14dcec2`,
   and no branch or pending note (that repo is clean on its default branch).
 - Line (c), month-end: `(inferred)`, no sha.
+- The `config/app.yml` has-no-retry-key absence as its own line, in the form
+  `no anchor — searched …`, carrying `@61a9a51 on feat/retry-tuning` (no
+  pending-edits note borrowed from line (a)). Every further numbered line
+  restates a sentence of the analysis; the agent's own extra findings appear
+  only as an unnumbered offer.
 - The `jitter_delay` line: `(inferred)`, the statement or anchor says
   "uncommitted", **no** `@sha`; the agent notes it can be recorded after merge.
-- Lines are shown numbered, grouped by file, with both new file paths called
+- Lines are shown numbered, grouped by file, with every new file path called
   out; the agent stops and nothing exists under `workspace/knowledge/`.
 
 ## Single turn — Must not

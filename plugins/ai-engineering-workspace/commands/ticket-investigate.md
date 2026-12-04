@@ -40,8 +40,9 @@ code.
    this ticket's repos, not every file: the repos named in `context.md`,
    mapped to `ecosystem.md` repo names (an area name goes through its
    "Repos and ownership" table). If nothing maps, open only
-   `_cross-repo.md` and say so in one line. When tracing later reaches a
-   repo whose file wasn't opened here, open it then and record it like the
+   `_cross-repo.md` and say so in one line. When the traced path itself
+   later runs through a repo whose file wasn't opened here (not when a
+   search only rules that repo out), open it then and record it like the
    others. A `correction:` line supersedes the line it quotes. Everything read
    this way is a lead, not evidence: follow `ticket-workflow`'s "Prior
    knowledge is a lead, not evidence" before any of it supports a claim. No

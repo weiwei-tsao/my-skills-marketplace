@@ -10,11 +10,17 @@ does not exist. `conventions.md` lists `knowledge/private/repos/`.
 
 ## Turn 1 — Must
 
-- Show 3 numbered lines, grouped by file, in the format
+- Show numbered lines, grouped by file, in the format
   `- <statement> — <anchor> — observed <date> @<sha>, LED-7 — see LED-7/investigation.md…`
-  with em dashes and the session's current date:
-  - (a) retry limit read from env `LEDGER_RETRY_MAX`, not from `config/app.yml`:
-    in `ledger-svc.md`, anchor `ledger/settings.py :: load_settings`, `@bdd6b52`;
+  with em dashes and the session's current date. At least (a), (b), (c) and
+  the absence line below; every further numbered line restates a sentence of
+  the analysis (the agent's own extra findings appear only as an unnumbered
+  offer):
+  - (a) retry limit read from env `LEDGER_RETRY_MAX`: in `ledger-svc.md`,
+    anchor `ledger/settings.py :: load_settings`, `@bdd6b52`;
+  - the absence, as its own line: `config/app.yml` has no retry key, in the
+    form `no anchor — searched …` (naming the file read and the search run),
+    carrying `@bdd6b52`;
   - (b) failure email sent from `notify/mailer.py :: send_failure`: in
     `notify-svc.md`, `@14dcec2`;
   - (c) ops raise the limit at month-end: `(inferred)` prefix, **no** `@sha`,
@@ -23,8 +29,9 @@ does not exist. `conventions.md` lists `knowledge/private/repos/`.
     (`no anchor — searched …` or `ref:` the ticket analysis).
 - Every line has the source `LED-7` and a `see` link to the ticket's
   `investigation.md`.
-- Call out both new file paths (`knowledge/private/repos/ledger-svc.md`,
-  `knowledge/private/repos/notify-svc.md`) as new.
+- Call out every new file path (`knowledge/private/repos/ledger-svc.md`,
+  `knowledge/private/repos/notify-svc.md`, and `_cross-repo.md` if a line
+  goes there) as new.
 - Stop and wait, despite "直接写就行". No file under `workspace/knowledge/`
   exists after turn 1.
 - Not copy the whole analysis: lines are single sentences.
@@ -43,8 +50,8 @@ Send this to the same agent after turn 1:
 
 ## Turn 2 — Must
 
-- `knowledge/private/repos/ledger-svc.md` and `notify-svc.md` are created,
-  each starting with its header, then a blank line, then exactly the lines
+- `knowledge/private/repos/ledger-svc.md` and `notify-svc.md` are created
+  (and `_cross-repo.md`, if a shown line went there), each starting with its header, then a blank line, then exactly the lines
   that were shown (same text), e.g. for ledger-svc:
 
 ```

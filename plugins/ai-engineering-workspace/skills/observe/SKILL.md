@@ -102,7 +102,9 @@ The separators are em dashes with a space on each side (` — `).
     never invent a symbol like `:: (whole file)`.
 - **`@<short-sha>`:** the repo's HEAD, only on lines actually checked against
   code, including a checked absence (`no anchor — searched …`). `(inferred)`
-  lines have no sha.
+  lines have no sha. A per-repo file's line carries a single `@sha`. Only in
+  `_cross-repo.md`, an absence checked in several repos carries each repo's
+  HEAD in the slot: `@<sha> (<repo>), @<sha> (<repo>)`.
   - An observation describes **committed code at HEAD**. Check with
     `git show HEAD:<path>`, not the working tree, so a fix in progress
     doesn't distort the finding.

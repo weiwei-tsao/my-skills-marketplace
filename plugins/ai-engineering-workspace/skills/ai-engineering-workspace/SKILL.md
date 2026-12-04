@@ -32,7 +32,6 @@ Each skill works on its own — install once, use only what the project needs:
 
 **Workspace detection**: a directory containing `ecosystem.md` and
 `tickets/` is a ticket workspace — call this directory `WORKSPACE_ROOT`.
-`observe` needs only `ecosystem.md`, because it never touches ticket folders.
 It is frequently NOT the current working directory (e.g. a dedicated
 notes repo while the agent's cwd is an implementation repo). When one
 exists (current dir, or a notes repo the user points to), the other
@@ -41,7 +40,8 @@ skills read/write ticket files there, always via an explicit
 `$WORKSPACE_ROOT/tickets/<ID>/...`, `$WORKSPACE_ROOT/scripts/new-ticket.sh`)
 — never a bare relative path that would silently resolve against the
 ambient cwd instead. When none exists, they degrade to standalone mode —
-never block on missing workspace files.
+never block on missing workspace files. `observe` needs only `ecosystem.md`,
+because it never touches ticket folders.
 
 `complete-ticket` is stricter than the other suite skills: final completion
 requires ticket evidence, while standalone mode is draft-only.

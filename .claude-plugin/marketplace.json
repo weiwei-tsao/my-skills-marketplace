@@ -39,10 +39,10 @@
       "name": "ai-engineering-workspace",
       "source": "./plugins/ai-engineering-workspace",
       "version": "0.12.0",
-      "description": "Generic AI-engineering ticket suite: workspace scaffolding, phase-gated ticket workflow, structured bug fix, cross-session handoff, and ticket completion knowledge extraction.",
+      "description": "Generic AI-engineering ticket suite: workspace scaffolding, phase-gated ticket workflow, structured bug fix, cross-session handoff, and ticket completion knowledge extraction, and repo observations.",
       "author": { "name": "weiwei-tsao" },
       "category": "workflow",
-      "keywords": ["ticket", "investigation", "handoff", "bugfix", "workflow", "multi-repo", "knowledge"]
+      "keywords": ["ticket", "investigation", "handoff", "bugfix", "workflow", "multi-repo", "knowledge", "observations"]
     },
     {
       "name": "system-design-coach",
