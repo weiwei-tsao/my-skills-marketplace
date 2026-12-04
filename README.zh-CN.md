@@ -49,6 +49,7 @@ marketplace 里可安装的 plugin；对 Codex 来说，`install-codex-skills.sh
 | 插件 | 分类 | 用途 | 依赖 |
 | --- | --- | --- | --- |
 | `system-design-coach` | learning | 通过路线图、case drill 和答案 review 辅助学习系统设计。 | — |
+| `code-sense-gym` | learning | 每周一次无 AI 练习：盲做已完成的 ticket 或已合并的修复（查根因 / 读源码），再对照真实 diff 复盘、记录弱项。 | 可选：`ai-engineering-workspace` |
 | `weiwei-notes` | writing | 把讨论、排查过程或 ticket 分析整理成 Weiwei 风格的笔记 / blog 文章（结论先行、根因导向、中英混合）。 | 可选：环境变量 `WEIWEI_PROMPTS_PATH`（风格源文件） |
 
 ### 生活调研与决策

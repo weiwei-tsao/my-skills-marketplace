@@ -1,0 +1,7 @@
+{
+  "name": "code-sense-gym",
+  "version": "0.1.0",
+  "description": "Weekly no-AI practice: redo finished tickets or merged fixes blind, then compare against the real diff and track weak spots.",
+  "author": { "name": "weiwei-tsao" },
+  "license": "MIT"
+}
