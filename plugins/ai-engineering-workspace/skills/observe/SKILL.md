@@ -90,8 +90,15 @@ The separators are em dashes with a space on each side (` — `).
     (redacted if needed);
   - `no anchor — searched <scope>` — searched and couldn't pin it down, per
     `ticket-workflow`'s "Negative claims must expose their search boundary".
+    Also the form for every statement that something is **absent** ("X has
+    no key Y", "nothing calls Z"): the scope names the files read and the
+    actual search, e.g. `no anchor — searched config/settings.toml and
+    git grep -i timeout at HEAD of orders-api`. It keeps `@sha`, because it
+    was checked. Never borrow a positive anchor from another file for it, and
+    never invent a symbol like `:: (whole file)`.
 - **`@<short-sha>`:** the repo's HEAD, only on lines actually checked against
-  code. `(inferred)` lines have no sha.
+  code, including a checked absence (`no anchor — searched …`). `(inferred)`
+  lines have no sha.
   - An observation describes **committed code at HEAD**. Check with
     `git show HEAD:<path>`, not the working tree, so a fix in progress
     doesn't distort the finding.
@@ -128,9 +135,11 @@ Git in the target repo is read-only: `rev-parse`, `status`, `diff`,
    anchor at HEAD. If it can't be checked, mark it `(inferred)` or use the
    `no anchor — searched` form. Never present a guess as checked.
    - A negative statement ("not read from X", "no consumer") taken from the
-     analysis is never copied as-is: give it the search boundary of the
-     check you just ran, or use `no anchor — searched <scope>` or
-     `(inferred)`.
+     analysis is never copied as-is. If your check confirmed the absence,
+     write it as `no anchor — searched <files and search run>` with `@sha`;
+     if you couldn't check it, mark it `(inferred)` without a sha. Keep it
+     a separate line from any positive finding, so it doesn't inherit that
+     anchor's branch or pending-edits note.
    - In a `ticket-understand` session (which reads no code), check only
      against non-code sources; a code claim is recorded `(inferred)`. The
      phase boundary wins. Otherwise code may be read.
