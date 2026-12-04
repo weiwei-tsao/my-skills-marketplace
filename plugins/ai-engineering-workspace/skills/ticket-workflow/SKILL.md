@@ -484,7 +484,9 @@ what is true now.
   `## Prior knowledge` with the handoff resume marks: ✅ confirmed,
   ⚠️ changed, ❌ gone or contradicted, or "not used". The mark judges what
   the document says, not the code around it: if every claim it makes still
-  holds, it is ✅ even when nearby code it never mentions has changed.
+  holds, it is ✅ even when nearby code it never mentions has changed. For a
+  `knowledge/private/repos/` file (repo observations), the mark judges each
+  line used, not the file: its lines are unrelated to each other.
 - **A document is not an anchor.** A material claim whose only support is a
   consulted document lacks positive evidence (HARD_FAIL source 1), however
   confident the document sounds.
@@ -494,7 +496,11 @@ what is true now.
   search boundary".
 - **Don't fix the source here.** A ⚠️ or ❌ document is recorded in this
   ticket and mentioned in the gate summary; this workflow doesn't edit
-  knowledge documents.
+  knowledge documents. For a ⚠️ or ❌ `knowledge/private/repos/` line, the
+  gate summary may add one sentence that the user can ask `observe` to
+  record a correction; Investigate never records it itself. `observe`, run
+  when the user explicitly asks, is the sanctioned way to add observations
+  at any phase: this rule doesn't block it.
 - **No match is normal.** Record that nothing matched and investigate as
   usual. A weak match stretched into a relationship anchors the investigation
   on the wrong place.

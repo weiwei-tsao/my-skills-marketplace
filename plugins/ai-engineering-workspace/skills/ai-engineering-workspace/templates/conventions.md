@@ -36,6 +36,7 @@ Command: <fill in>
      e.g. a findings file organised by domain. -->
 
 - `knowledge/private/repo-relationships-index.md` — complete-ticket repo relationship index; entries link to `knowledge/private/repo-relationships/<TICKET-ID>.md`
+- `knowledge/private/repos/` — repo observations, one file per repo (written by observe); open only the files for this ticket's repos
 
 ## Branch naming
 
