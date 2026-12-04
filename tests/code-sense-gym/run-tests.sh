@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for plugins/code-sense-gym/scripts/find-fix-commits.sh against a fresh fixture.
+# Tests for plugins/code-sense-gym/skills/code-sense-gym/scripts/find-fix-commits.sh against a fresh fixture.
 # usage: run-tests.sh <work-dir>      (<work-dir>/fx is rebuilt on every run)
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-SCRIPT="$ROOT/plugins/code-sense-gym/scripts/find-fix-commits.sh"
+SCRIPT="$ROOT/plugins/code-sense-gym/skills/code-sense-gym/scripts/find-fix-commits.sh"
 WORK=${1:?usage: run-tests.sh <work-dir>}
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
 rm -rf "$WORK/fx"
@@ -73,6 +73,14 @@ git clone -q --depth 1 "file://$WORK/fx/repos/legacy-origin.git" "$WORK/fx/repos
 run "$WORK/fx/repos/shallow" DEMO-8
 [ "$CODE" = 2 ] && [ -z "$OUT" ]
 check "shallow DEMO-8: missing pre-fix parent -> exit 2" $? "(code=$CODE out=$OUT)"
+
+# 11. Codex install links only the skill directory: the script must be reachable from it,
+#     and SKILL.md must not depend on CLAUDE_PLUGIN_ROOT.
+SKILL_DIR="$ROOT/plugins/code-sense-gym/skills/code-sense-gym"
+rm -rf "$WORK/codex-skills"; mkdir -p "$WORK/codex-skills"
+ln -s "$SKILL_DIR" "$WORK/codex-skills/code-sense-gym"
+[ -f "$WORK/codex-skills/code-sense-gym/scripts/find-fix-commits.sh" ] && ! grep -q 'CLAUDE_PLUGIN_ROOT' "$SKILL_DIR/SKILL.md"
+check "skill dir alone (Codex install) contains the script; SKILL.md has no CLAUDE_PLUGIN_ROOT" $?
 
 total=$((pass+fail))
 if [ "$fail" = 0 ]; then echo "PASS $pass/$total"; else echo "FAIL $fail/$total"; exit 1; fi

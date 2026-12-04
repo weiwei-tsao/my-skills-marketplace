@@ -116,8 +116,12 @@ type (bug or feature) comes from `context.md` alone.
 For each repo in `ecosystem.md` that is cloned locally:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/scripts/find-fix-commits.sh" <repo-dir> <ID>
+bash "<this skill's directory>/scripts/find-fix-commits.sh" <repo-dir> <ID>
 ```
+
+`<this skill's directory>` is the base directory the host reported when
+this skill loaded (the folder holding this SKILL.md). Use that real path;
+do not guess an install location.
 
 Output, oldest first, tab-separated: `sha  kind(merge|commit)  date  base`.
 Exit 3 = none in this repo; exit 2 = not usable (say which repo and why).

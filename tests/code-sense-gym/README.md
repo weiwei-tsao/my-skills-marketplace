@@ -7,7 +7,7 @@ Two layers. Fixture names are invented (`DEMO-*`, repos `api`, `web`).
     tests/code-sense-gym/run-tests.sh <work-dir>
 
 Rebuilds the fixture into `<work-dir>/fx` and runs
-`plugins/code-sense-gym/scripts/find-fix-commits.sh` against it. 10 checks;
+`plugins/code-sense-gym/skills/code-sense-gym/scripts/find-fix-commits.sh` against it, plus one layout check. 11 checks;
 exits non-zero if any fails.
 
 | Case | Expected |
@@ -19,6 +19,7 @@ exits non-zero if any fails.
 | `web DEMO-404` | exit 3 |
 | a directory that is not a repo | exit 2 |
 | shallow clone (`--depth 1`) where the fix's parent is missing | exit 2, no output |
+| skill directory linked alone (as `install-codex-skills.sh` does) | contains `scripts/find-fix-commits.sh`; SKILL.md does not use `CLAUDE_PLUGIN_ROOT` |
 | `api DEMO-5` (merged on `origin/main`, local `main` behind) | found |
 | `web DEMO-7` (ID only lowercase, `org/demo-7-label`) | found |
 | `legacy DEMO-8` (no `origin/HEAD`, remote default `origin/master`, leftover local `main`) | found on `origin/master` |
