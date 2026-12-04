@@ -189,7 +189,7 @@ Rewrite if any of these is true:
 
 ## The reply that ends `start`
 
-Exactly these lines, nothing else:
+Exactly these lines, nothing else. Paths are absolute (expand `$WORKSPACE_ROOT` and `~`):
 
 ```text
 练习文件：<path>
