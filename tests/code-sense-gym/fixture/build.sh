@@ -10,7 +10,9 @@
 #       DEMO-3  commit on an unmerged branch            -> must not be found
 #   <dest-dir>/repos/web   default branch master, no remote
 #       DEMO-1  "first attempt", unrelated chore, "correct first attempt"
-#   <dest-dir>/workspace   ecosystem.md + conventions.md (ticket folders: see below)
+#   <dest-dir>/workspace   ecosystem.md + conventions.md, tickets/DEMO-1/ (bug,
+#       Status: complete, a timeline Event that names the root cause),
+#       DEMO-12_other/ and DEMO-2_export-csv/ (feature, completion.md) at the root
 set -euo pipefail
 DEST=${1:?usage: build.sh <dest-dir>}
 [ -e "$DEST" ] && { echo "refusing: $DEST already exists" >&2; exit 1; }
@@ -71,4 +73,76 @@ cat > conventions.md <<'MD'
 
 - Ticket IDs: `DEMO-<n>`, used in branch names and commit messages.
 MD
+# Ticket folders: DEMO-1 under tickets/ (bug), DEMO-12 and DEMO-2 at the root.
+mkdir -p tickets/DEMO-1 DEMO-12_other DEMO-2_export-csv
+cat > tickets/DEMO-1/context.md <<'MD'
+# DEMO-1 Context
+
+Status: confirmed
+
+## Goal
+Search results list every item exactly once across pages.
+
+## User-visible problem / business need
+Users report that paging through search results skips an item between
+pages, and the page number shown under the list does not match the page
+they are on.
+
+## Expected behavior
+Page 1 shows items 1-10, page 2 shows items 11-20; the label matches.
+
+## Current behavior
+One item is missing at each page boundary; the label is off.
+MD
+cat > tickets/DEMO-1/implementation.md <<'MD'
+# DEMO-1 Implementation
+
+Status: complete
+
+## Change scope
+api: paginate() start index no longer adds 1. web: page label uses p + 1.
+MD
+cat > tickets/DEMO-1/investigation.md <<'MD'
+# DEMO-1 Investigation
+
+Status: confirmed
+
+## Root cause
+paginate() in api/pager.py computes start = page * size + 1, an
+off-by-one that drops the first item of every page. The web label shows
+the zero-based page number.
+MD
+cat > tickets/DEMO-1/timeline.md <<'MD'
+# DEMO-1 Timeline
+
+| Date/time | Source | Person | Event | Notes |
+|---|---|---|---|---|
+| 2026-09-25 | workflow | dev | Understand confirmed | Verified: PASS |
+| 2026-10-05 | deploy | dev | Deployed — root cause was off-by-one in paginate() | prod |
+MD
+cat > DEMO-12_other/context.md <<'MD'
+# DEMO-12 Context
+
+Status: confirmed
+
+## Goal
+Raise the default page size limit.
+MD
+cat > DEMO-2_export-csv/context.md <<'MD'
+# DEMO-2 Context
+
+Status: confirmed
+
+## Goal
+Users can export the current search results as CSV.
+
+## User-visible problem / business need
+Analysts copy results by hand into spreadsheets.
+MD
+cat > DEMO-2_export-csv/implementation.md <<'MD'
+# DEMO-2 Implementation
+
+Status: draft
+MD
+echo "# DEMO-2 Completion" > DEMO-2_export-csv/completion.md
 echo "fixture ready: $DEST"
