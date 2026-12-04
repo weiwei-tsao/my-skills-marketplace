@@ -53,6 +53,7 @@ directories inside those bundles.
 | Plugin | Category | Purpose | Requires |
 | --- | --- | --- | --- |
 | `system-design-coach` | learning | Supports system design study through roadmaps, drills, and answer review. | — |
+| `code-sense-gym` | learning | Weekly no-AI drill on finished tickets or merged fixes: blind root-cause / code-reading, then compare with the real diff and log weak spots. | Optional: `ai-engineering-workspace` |
 | `weiwei-notes` | writing | Turns discussions, debugging sessions, or ticket analysis into notes/blog articles in Weiwei's writing style. | Optional: `WEIWEI_PROMPTS_PATH` env var (style source file) |
 
 ### Everyday research and decisions
