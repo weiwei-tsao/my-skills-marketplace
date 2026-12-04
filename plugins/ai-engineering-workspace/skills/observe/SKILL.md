@@ -1,6 +1,6 @@
 ---
 name: observe
-description: Record a small repo detail found mid-work as a one-line, anchored, dated observation in the workspace's private knowledge, so later tickets can find it. Use only when the user explicitly asks to record or keep something as knowledge or as an observation for later tickets — "record this as knowledge", "save what you found about X as an observation", "把…记录下来作为知识", "把 X 的调查记录下来", "留给以后的 ticket 用" — or types /ai-engineering-workspace:observe. Not for ordinary note-taking inside ticket files, and not for handoff save.
+description: Record a small repo detail found mid-work as a one-line, anchored, dated observation in the workspace's private knowledge, so later tickets can find it. Use only when the user explicitly asks to record or keep something as knowledge or as an observation for later tickets — "record this as knowledge", "save what you found about X as an observation", "把…记录下来作为知识", "把 X 的调查记录下来" — or types /ai-engineering-workspace:observe. Not for ordinary note-taking inside ticket files, and not for handoff save.
 ---
 
 # Observe: keep a repo detail as an observation
@@ -143,7 +143,7 @@ Git in the target repo is read-only: `rev-parse`, `status`, `diff`,
    path called out. Then **stop and wait**. The user confirms, edits or drops
    each line, or confirms all.
    - Confirmation counts only if it comes after the lines were shown. "Just
-     write it" / "直接写就行" said before seeing them still gets the lines
+     write it" / "直接写" said before seeing them still gets the lines
      shown first.
 6. **Write:** re-read the file immediately before appending, then append all
    confirmed lines for that file in one write, exactly as shown (plus any
@@ -165,12 +165,12 @@ Git in the target repo is read-only: `rev-parse`, `status`, `diff`,
 ```
 Proposed observations (nothing written yet):
 
-knowledge/private/repos/ledger-svc.md  (new file)
-  1. - Retry limit is read from env `LEDGER_RETRY_MAX`, default 5, not from `config/app.yml` — `ledger/settings.py :: load_settings` — observed 2026-12-04 @bdd6b52, LED-7 — see LED-7/investigation.md#root-cause
-  2. - (inferred) Ops raise the limit at month-end; not visible in code — no anchor — searched ledger-svc and notify-svc for LEDGER_RETRY_MAX — observed 2026-12-04, LED-7 — see LED-7/investigation.md#root-cause
+knowledge/private/repos/orders-api.md  (new file)
+  1. - Discount codes are validated in `apply_discount`, not in the checkout form — `orders/pricing.py :: apply_discount` — observed 2026-11-20 @a3f91c0, ABC-42 — see ABC-42/investigation.md#findings
+  2. - (inferred) Marketing expires codes by hand each quarter; no expiry logic found — no anchor — searched orders-api and promo-admin for "expires" and "valid_until" — observed 2026-11-20, ABC-42 — see ABC-42/investigation.md#findings
 
-knowledge/private/repos/notify-svc.md  (new file)
-  3. - Failure email is sent from `send_failure` — `notify/mailer.py :: send_failure` — observed 2026-12-04 @14dcec2, LED-7 — see LED-7/investigation.md#root-cause
+knowledge/private/repos/_cross-repo.md  (existing)
+  3. - The growth team owns the promo-code admin screens — ref: ABC-42 ticket comment of 2026-11-18 — observed 2026-11-20, ABC-42
 
 Confirm all, or confirm / edit / drop by number.
 ```
@@ -184,7 +184,7 @@ Confirm all, or confirm / edit / drop by number.
 | Adding the HEAD sha to an `(inferred)` line | The sha says "checked against this commit". An unchecked line carrying one is a guess dressed as checked. |
 | Re-checking or "fixing" unrelated lines in the file | Only the anchors in this request are compared. Touching others is recording without being asked. |
 | Copying the whole analysis into the knowledge file | It creates a second copy that drifts. Split into checkable lines with `see` links. |
-| Writing a person's name ("Dana owns this") | Private data. Use the team or role. |
+| Writing a person's name ("Sam on the platform team owns this") | Private data. Use the team or role. |
 | Editing `conventions.md` to add the knowledge source | Not this skill's file. Show the line to add in the report; the user adds it. |
 | Running `git init` / `add` / `commit` on `knowledge/`, or `stash` / `checkout` in the target repo | No git writes at all. Read HEAD with `git show HEAD:<path>` instead of changing the working tree. |
 | Editing an old line that the code now contradicts | Append a `correction:` line that quotes it; old lines stay byte-identical. |
