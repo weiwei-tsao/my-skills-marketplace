@@ -12,6 +12,8 @@
 #   <dest-dir>/repos/web   default branch master, no remote
 #       DEMO-1  "first attempt", unrelated chore, "correct first attempt"
 #       DEMO-7  appears only lowercase ("org/demo-7-label") -> must be found
+#   <dest-dir>/repos/legacy  remote default master, no origin/HEAD, local main left over
+#       DEMO-8  only on origin/master                   -> must be found
 #   <dest-dir>/workspace   ecosystem.md + conventions.md, tickets/DEMO-1/ (bug,
 #       Status: complete, a timeline Event that names the root cause),
 #       DEMO-12_other/ and DEMO-2_export-csv/ (feature, completion.md) at the root
@@ -68,6 +70,21 @@ printf 'export const pageLabel = (p) => `Page ${p + 1}`;\n' > pager.js
 # DEMO-7: ID only in lowercase, as in a branch-name merge title.
 echo '// label' >> pager.js
 "${G[@]}" add . && commit 2026-10-09 "Merge pull request #3 from org/demo-7-label"
+
+# --- legacy --------------------------------------------------------------
+# Remote default is master, no origin/HEAD, plus a leftover local main.
+L="$DEST/repos/legacy"; mkdir -p "$L"; cd "$L"
+"${G[@]}" init -q -b master
+echo "v1" > app.txt
+"${G[@]}" add . && commit 2026-09-20 "chore: initial legacy"
+echo "v2" > app.txt
+"${G[@]}" add . && commit 2026-10-10 "fix(DEMO-8): legacy fix"
+"${G[@]}" clone -q --bare "$L" "$DEST/repos/legacy-origin.git"
+"${G[@]}" remote add origin "$DEST/repos/legacy-origin.git"
+"${G[@]}" fetch -q origin
+"${G[@]}" remote set-head origin -d 2>/dev/null || true   # newer git sets it on fetch
+"${G[@]}" switch -qc main HEAD~1
+"${G[@]}" branch -q -D master
 
 # --- workspace -----------------------------------------------------------
 cd "$DEST/workspace"

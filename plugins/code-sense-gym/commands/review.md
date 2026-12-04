@@ -14,7 +14,8 @@ Steps:
    records directory in `~/.code-sense-gym/config`); if several, list them
    (date, ticket, mode) and ask which.
 2. Read the user's 我的作答 and 卡点 before any answer material — for
-   `hands-on-fix`, also `git -C <worktree> diff`. If there is no answer,
+   `hands-on-fix`, also `git -C <worktree> diff <base>` and the untracked
+   files from `git -C <worktree> ls-files --others --exclude-standard`. If there is no answer,
    ask for a one-line conclusion and wait. Ask how long they spent.
 3. Re-run the skill's fix lookup for the ticket (standalone mode: the
    commit itself) and read the fix diffs in order (final state wins); then

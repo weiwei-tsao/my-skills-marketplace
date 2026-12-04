@@ -233,10 +233,13 @@ that it will be covered in review.
 1. Pick the practice file: argument (ticket ID or file) → the only
    `Status: pending-review` file → several: list them and ask.
 2. Read the user's 我的作答 and 卡点 **first**. For `hands-on-fix`, the
-   user's edits are part of the answer: also read
-   `git -C <worktree> diff` for each worktree. If 我的作答 is empty (and,
-   for `hands-on-fix`, the worktrees are unchanged), ask for a one-line
-   conclusion before revealing anything. Ask how long they spent (用时).
+   user's edits are part of the answer. For each worktree read
+   `git -C <worktree> diff <base>` (against the repo's baseline, so edits
+   that are unstaged, staged or committed in the worktree all show) and
+   `git -C <worktree> ls-files --others --exclude-standard` (new files;
+   read them too). If 我的作答 is empty (and, for `hands-on-fix`, both
+   commands show nothing), ask for a one-line conclusion before revealing
+   anything. Ask how long they spent (用时).
 3. Then read the answer: the fix diffs in order (final state wins), then
    `investigation.md` / `implementation.md` as reference only.
 4. Compare in 对比: what they got right, what they missed, where they
@@ -250,6 +253,6 @@ that it will be covered in review.
 7. List the worktrees this practice created with the
    `git -C <repo> worktree remove <path>` command for each; for a worktree
    with edits (`hands-on-fix`), use `worktree remove --force <path>` and
-   say that it discards those edits.
+   say that it discards those edits, including any commits made there.
 
 Never commit or push in implementation repos.

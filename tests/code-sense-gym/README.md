@@ -7,7 +7,7 @@ Two layers. Fixture names are invented (`DEMO-*`, repos `api`, `web`).
     tests/code-sense-gym/run-tests.sh <work-dir>
 
 Rebuilds the fixture into `<work-dir>/fx` and runs
-`plugins/code-sense-gym/scripts/find-fix-commits.sh` against it. 8 checks;
+`plugins/code-sense-gym/scripts/find-fix-commits.sh` against it. 9 checks;
 exits non-zero if any fails.
 
 | Case | Expected |
@@ -20,6 +20,7 @@ exits non-zero if any fails.
 | a directory that is not a repo | exit 2 |
 | `api DEMO-5` (merged on `origin/main`, local `main` behind) | found |
 | `web DEMO-7` (ID only lowercase, `org/demo-7-label`) | found |
+| `legacy DEMO-8` (no `origin/HEAD`, remote default `origin/master`, leftover local `main`) | found on `origin/master` |
 
 Run it whenever the script changes.
 

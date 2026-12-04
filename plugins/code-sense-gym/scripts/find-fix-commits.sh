@@ -30,9 +30,10 @@ if ref=$(git -C "$repo" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>
    && has_ref "refs/remotes/$ref"; then
   default=$ref
 else
-  for b in main master; do
-    if has_ref "refs/remotes/origin/$b"; then default="origin/$b"; break; fi
-    if has_ref "refs/heads/$b"; then default=$b; break; fi
+  # All remote candidates before any local one: a leftover local main must
+  # not win over the remote's real default (origin/master).
+  for cand in refs/remotes/origin/main refs/remotes/origin/master refs/heads/main refs/heads/master; do
+    if has_ref "$cand"; then default=${cand#refs/remotes/}; default=${default#refs/heads/}; break; fi
   done
 fi
 if [ -z "$default" ]; then

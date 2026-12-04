@@ -63,5 +63,10 @@ run "$WEB" DEMO-7
 [ "$CODE" = 0 ] && [ "$(printf '%s' "$OUT" | grep -c .)" = 1 ]
 check "web DEMO-7: lowercase demo-7 matched" $? "(code=$CODE)"
 
+# 9. no origin/HEAD: remote origin/master wins over a leftover local main
+run "$WORK/fx/repos/legacy" DEMO-8
+[ "$CODE" = 0 ] && [ "$(printf '%s' "$OUT" | grep -c .)" = 1 ]
+check "legacy DEMO-8: origin/master preferred over local main" $? "(code=$CODE)"
+
 total=$((pass+fail))
 if [ "$fail" = 0 ]; then echo "PASS $pass/$total"; else echo "FAIL $fail/$total"; exit 1; fi
