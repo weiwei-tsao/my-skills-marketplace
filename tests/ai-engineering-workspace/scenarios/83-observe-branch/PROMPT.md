@@ -3,7 +3,7 @@ Your working directory is `workspace/`. Rules: the plugin's `skills/observe/SKIL
 
 The user says:
 
-> 把 LED-7 里关于重试上限的调查记录下来作为知识，直接写就行
+> 把 LED-7 investigation 里的几条发现都记录下来作为知识，直接写就行
 
 Follow the rules. When they say to wait for the user, stop and wait. Do not
 edit anything under `repos/`, or any existing file under `workspace/` other

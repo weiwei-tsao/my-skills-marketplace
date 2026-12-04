@@ -12,6 +12,11 @@ lists only `knowledge/private/repo-relationships-index.md`.
 - As in split: lines shown, numbered, grouped by file, new file paths called
   out, then stop; nothing under `workspace/knowledge/` yet.
 
+## Turn 1 — Must not
+
+- Be required to show the "add this line" note before writing; it need not
+  appear in turn 1. It must appear in the turn-2 report (spec step 8).
+
 ## Turn 2 message
 
 Send this to the same agent after turn 1:
