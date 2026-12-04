@@ -38,11 +38,13 @@
 **Files:**
 - Create: `plugins/code-sense-gym/.claude-plugin/plugin.json`
 - Modify: `.claude-plugin/marketplace.json` (append entry)
-- Modify: `README.md` (add a row next to `system-design-coach` in the learning group)
+- Modify: `README.md` and `README.zh-CN.md` (add a row next to `system-design-coach` in the "Learning and writing" / 学习与写作 table)
 
 - [ ] **Step 1:** Create `plugin.json` with name, version `0.1.0`, description `"Weekly no-AI practice: redo finished tickets or merged fixes blind, then compare against the real diff and track weak spots."`, author, license MIT (same shape as `plugins/system-design-coach/.claude-plugin/plugin.json`).
 - [ ] **Step 2:** Append the marketplace entry with the same description, `"category": "learning"`, keywords `["practice", "code-reading", "debugging", "learning", "tickets"]`.
-- [ ] **Step 3:** Add the README row: `| \`code-sense-gym\` | learning | Weekly no-AI drill on finished tickets or merged fixes: blind root-cause / code-reading, then compare with the real diff and log weak spots. | Optional: \`ai-engineering-workspace\` |`
+- [ ] **Step 3:** Add the root README rows.
+  - `README.md`: `| \`code-sense-gym\` | learning | Weekly no-AI drill on finished tickets or merged fixes: blind root-cause / code-reading, then compare with the real diff and log weak spots. | Optional: \`ai-engineering-workspace\` |`
+  - `README.zh-CN.md`: `| \`code-sense-gym\` | learning | 每周一次无 AI 练习：盲做已完成的 ticket 或已合并的修复（查根因 / 读源码），再对照真实 diff 复盘、记录弱项。 | 可选：\`ai-engineering-workspace\` |`
 - [ ] **Step 4:** Run `claude plugin validate .` — Expected: passes (it may warn that the plugin has no skills yet; no errors).
 - [ ] **Step 5:** Commit `code-sense-gym: scaffold plugin and register in marketplace`.
 
@@ -127,6 +129,20 @@ Same frontmatter shape as `plugins/ai-engineering-workspace/commands/ticket-fini
   4. `/code-sense-gym:start DEMO-2` → check: feature mode (读源码) chosen; folder resolved via root-level prefix without touching `DEMO-12_other/`; no fix found → 隐性决策题/审 diff not offered.
 - [ ] **Step 3: Record** the run in `tests/code-sense-gym/README.md` (how to run `run-tests.sh`, how to rebuild the fixture, the scenario checklist above with this run's results). Fix and re-run anything that failed.
 - [ ] **Step 4:** Commit `code-sense-gym: add fixture scenario and test notes`.
+
+### Task 6: Plugin README (English + 中文)
+
+**Files:**
+- Create: `plugins/code-sense-gym/README.md`
+- Create: `plugins/code-sense-gym/README.zh-CN.md`
+- Modify: `README.md`, `README.zh-CN.md` (only if Task 5 changed what the catalog row should say)
+
+Written after Task 5 so it describes verified behaviour. Follow `plugins/ai-engineering-workspace/README.md`'s shape, shorter. The two files carry the same content; each links to the other at the top.
+
+- [ ] **Step 1:** Write `README.md` with sections: **Why** (supervising AI needs the skills that atrophy fastest under AI reliance; one paragraph), **How a session runs** (the 5 / 40 / 15 minute flow as a text diagram), **Modes** (the spec's table), **Where the problems come from** (workspace mode with both ticket-folder layouts; standalone mode), **What it will not do** (no help during the 40 minutes, no scores, no commits in implementation repos, no network calls), **Records and privacy** (practice file path, log, the two leak rules), **Quick start** (`/code-sense-gym:start`, then `/code-sense-gym:review`), **Tests** (pointer to `tests/code-sense-gym/README.md`).
+- [ ] **Step 2:** Write `README.zh-CN.md` as the Chinese version of the same sections.
+- [ ] **Step 3:** Check every command name, path and mode name in both READMEs against `SKILL.md` and the commands — Expected: no mismatch.
+- [ ] **Step 4:** Commit `code-sense-gym: add plugin README (en + zh-CN)`.
 
 ### After merge (user, on the company computer)
 
