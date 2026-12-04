@@ -24,8 +24,11 @@ never read the answer.
 ## Sources
 
 ### Workspace mode
-`WORKSPACE_ROOT` = a directory containing `ecosystem.md` (current dir, or
-one the user names). Always write paths as `$WORKSPACE_ROOT/...`.
+`WORKSPACE_ROOT` = the current directory if it contains `ecosystem.md`,
+or a directory the user names that does. Never search parent or sibling
+directories for one: if the current directory is a git repo without
+`ecosystem.md`, that is standalone mode on this repo. Always write paths
+as `$WORKSPACE_ROOT/...`.
 
 Ticket folder for `<ID>`, first match wins:
 1. `conventions.md` has a "Ticket folders" entry → follow it.
@@ -35,22 +38,39 @@ Ticket folder for `<ID>`, first match wins:
    `DEMO-1`; `DEMO-12_x` does not). Several matches → list them and ask.
 
 ### Standalone mode (no workspace)
-The user names a repo. Candidates = fix commits on the default branch's
-first-parent line. The problem is the commit title **rewritten as a
-symptom** (what a user would notice), then checked against the red flags
-below; if it cannot be written without giving away the fix, skip that
-commit and pick another. Ask the user where practice records go (see
-Records).
+The repo is the current directory (or one the user names). There is no
+ticket, so the commit is the ticket:
+
+1. **Records directory**: read `~/.code-sense-gym/config` (one line,
+   `records: <absolute path>`). Missing → ask the user, check it per the
+   leak boundary in Records, then write the file. Practice files and
+   `log.md` live directly in that directory; it replaces
+   `$WORKSPACE_ROOT/practice/` everywhere below.
+2. **Candidates**: `git -C <repo> log <default> --first-parent --since=1.year
+   --format='%h%x09%cs%x09%s'` (`<default>` as the script picks it:
+   `origin/HEAD`, else `origin/main`, `origin/master`, `main`, `master`),
+   keeping titles that look like fixes (`fix`, `bug`, `修复`, …). In
+   standalone mode **commit titles may be read** to choose — the title is
+   the only problem source — but never bodies, diffs or file lists.
+3. **ID** = the commit's short sha. Baseline = `<sha>^1` (first parent);
+   answer = `git diff <sha>^1 <sha>`. Do not run the script.
+4. **Problem** = the title **rewritten as a symptom** (what a user would
+   notice), checked against the red flags; if it cannot be written without
+   giving the fix away, skip that commit and pick another.
+5. Modes: as for a bug ticket (`root-cause` by default); diff-based modes
+   are available because the diff is known.
 
 ## What `start` may read
 
 | File | Allowed in `start` |
 |---|---|
+| `ecosystem.md`, `conventions.md`, `practice/log.md` | whole file |
 | `context.md` | whole file |
-| `implementation.md` | the `Status:` line only |
-| `timeline.md` | Date and Event columns, **only to decide "finished" and its date** |
+| `implementation.md` | the `Status:` line only (`grep -m1 '^Status:'`) |
+| `timeline.md` | Date and Event columns, **only to decide "finished" and its date**. Extract them with `awk -F'|' 'NF>5{print $2 "|" $5}'`; never open the file whole (its Notes column is off limits) |
 | `completion.md` | whether it exists; never its content |
 | `investigation.md`, `test.md`, `pr.md`, `handoff.md`, `supporting/*` | **never** |
+| other practice files (`practice/*.md` except `log.md`) | **never** — reviewed ones hold the answer; modes already done come from `log.md` |
 | fix commits | hash, parent, date, merge-or-not via the script; **never** message, diff or file list — except mode `decision-quiz` (below) |
 | repo code | only inside the pre-fix worktree |
 
@@ -82,9 +102,14 @@ type (bug or feature) comes from `context.md` alone.
   code. `hands-on-fix` (B) is offered only for small bugs.
 - `decision-quiz` and `diff-review` need a found diff; never offer them for
   a ticket whose fix was not found.
-- `decision-quiz` is the only mode that reads the diff in `start`. Output
-  the questions only, then check each against the red flags.
-- `diff-review` shows the diff itself; that is the exercise, not a leak.
+- `decision-quiz` is the only mode that reads the diff in `start`. Write
+  the 3 questions under 题面 (after the symptom), nothing else from the
+  diff, and check each against the red flags.
+- `diff-review`: the diff is the exercise, so it is not a leak — but
+  `start` still does not read it. Put the exact commands under 修复前代码
+  (one per fix commit, in order: `git -C <repo> diff <base> <sha>` for a
+  merge, `git -C <repo> show --format= <sha>` for a commit — `--format=`
+  hides the message). The user runs them.
 
 ## Finding the fix and the pre-fix code
 
@@ -172,8 +197,10 @@ Rewrite if any of these is true:
 - It names a bug class ("off-by-one", "race", "null", "zero-based",
   "cache") or asks a question whose obvious answer is that class
   ("is it counted from 0 or 1?").
-- It says how many bugs or how many repos are involved, or how the real
-  fix was split into commits.
+- The problem text or a hint says how many bugs or repos are involved, or
+  how the real fix was split into commits. (The one exception is the
+  required summary line in the reply — "Found N fix commits in M repos
+  (K merges)." — which is allowed as written.)
 - It mentions a wrong first attempt, a revert, or "what the fix should
   look like".
 - It carries a "notes for the review" or "for later" section. Review
@@ -205,8 +232,11 @@ that it will be covered in review.
 
 1. Pick the practice file: argument (ticket ID or file) → the only
    `Status: pending-review` file → several: list them and ask.
-2. Read the user's 我的作答 and 卡点 **first**. If 我的作答 is empty, ask
-   for a one-line conclusion before revealing anything.
+2. Read the user's 我的作答 and 卡点 **first**. For `hands-on-fix`, the
+   user's edits are part of the answer: also read
+   `git -C <worktree> diff` for each worktree. If 我的作答 is empty (and,
+   for `hands-on-fix`, the worktrees are unchanged), ask for a one-line
+   conclusion before revealing anything. Ask how long they spent (用时).
 3. Then read the answer: the fix diffs in order (final state wins), then
    `investigation.md` / `implementation.md` as reference only.
 4. Compare in 对比: what they got right, what they missed, where they
@@ -218,6 +248,8 @@ that it will be covered in review.
 6. Agree the weak-spot tags with the user, fill 差距 and 弱项标签, append
    the log row, update 弱项计数, set `Status: reviewed`.
 7. List the worktrees this practice created with the
-   `git -C <repo> worktree remove <path>` command for each.
+   `git -C <repo> worktree remove <path>` command for each; for a worktree
+   with edits (`hands-on-fix`), use `worktree remove --force <path>` and
+   say that it discards those edits.
 
 Never commit or push in implementation repos.

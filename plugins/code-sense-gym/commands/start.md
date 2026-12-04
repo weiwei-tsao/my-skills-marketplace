@@ -9,8 +9,10 @@ Load the `code-sense-gym` skill by name and follow it. Arguments: $ARGUMENTS
 
 Steps:
 
-1. Detect the source: a `WORKSPACE_ROOT` (directory with `ecosystem.md`)
-   → workspace mode; otherwise ask which repo to use → standalone mode.
+1. Detect the source: the current directory (or one the user names) has
+   `ecosystem.md` → workspace mode; it is a git repo without one →
+   standalone mode on that repo; neither → ask. Do not look in parent or
+   sibling directories.
 2. Choose the ticket and mode per the skill's "Choosing ticket and mode",
    reading only what "What `start` may read" allows. If the user gave a
    ticket ID, resolve its folder per "Sources"; if it is not finished,

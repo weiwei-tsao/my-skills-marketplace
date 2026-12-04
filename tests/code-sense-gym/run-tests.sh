@@ -53,5 +53,15 @@ mkdir -p "$WORK/not-a-repo"
 run "$WORK/not-a-repo" DEMO-1
 [ "$CODE" = 2 ]; check "not a repo: exit 2" $? "(code=$CODE)"
 
+# 7. fix merged on origin/main while local main is behind
+run "$API" DEMO-5
+[ "$CODE" = 0 ] && [ "$(printf '%s' "$OUT" | grep -c .)" = 1 ]
+check "api DEMO-5: found on origin/main though local main is behind" $? "(code=$CODE)"
+
+# 8. case-insensitive ID (lowercase branch name in a merge title)
+run "$WEB" DEMO-7
+[ "$CODE" = 0 ] && [ "$(printf '%s' "$OUT" | grep -c .)" = 1 ]
+check "web DEMO-7: lowercase demo-7 matched" $? "(code=$CODE)"
+
 total=$((pass+fail))
 if [ "$fail" = 0 ]; then echo "PASS $pass/$total"; else echo "FAIL $fail/$total"; exit 1; fi

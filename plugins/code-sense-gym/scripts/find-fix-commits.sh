@@ -22,13 +22,17 @@ if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
   echo "not a git repo: $repo" >&2; exit 2
 fi
 
+# Default branch: prefer the remote-tracking ref (origin/<default>), because a
+# local branch on a work machine is often far behind what was merged.
+has_ref() { git -C "$repo" rev-parse --verify --quiet "$1" >/dev/null; }
 default=""
-if ref=$(git -C "$repo" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null); then
-  default=${ref#origin/}
-  git -C "$repo" rev-parse --verify --quiet "refs/heads/$default" >/dev/null || default="$ref"
+if ref=$(git -C "$repo" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null) \
+   && has_ref "refs/remotes/$ref"; then
+  default=$ref
 else
   for b in main master; do
-    if git -C "$repo" rev-parse --verify --quiet "refs/heads/$b" >/dev/null; then default=$b; break; fi
+    if has_ref "refs/remotes/origin/$b"; then default="origin/$b"; break; fi
+    if has_ref "refs/heads/$b"; then default=$b; break; fi
   done
 fi
 if [ -z "$default" ]; then
@@ -37,10 +41,11 @@ fi
 
 # Escape regex metacharacters in the ID, then require a non-alphanumeric
 # boundary before it and a non-digit after it (DEMO-1 must not match DEMO-12).
+# Case-insensitive: branch names in merge titles are often lowercase.
 id_re=$(printf '%s' "$id" | sed 's/[][\.*^$+?(){}|]/\\&/g')
 pattern="(^|[^A-Za-z0-9])${id_re}([^0-9]|$)"
 
-out=$(git -C "$repo" log "$default" --first-parent --reverse -E --grep="$pattern" \
+out=$(git -C "$repo" log "$default" --first-parent --reverse -E -i --grep="$pattern" \
         --format='%H %P%x09%cs')
 [ -z "$out" ] && exit 3
 

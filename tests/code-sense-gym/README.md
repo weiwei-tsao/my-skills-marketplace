@@ -7,7 +7,7 @@ Two layers. Fixture names are invented (`DEMO-*`, repos `api`, `web`).
     tests/code-sense-gym/run-tests.sh <work-dir>
 
 Rebuilds the fixture into `<work-dir>/fx` and runs
-`plugins/code-sense-gym/scripts/find-fix-commits.sh` against it. 6 checks;
+`plugins/code-sense-gym/scripts/find-fix-commits.sh` against it. 8 checks;
 exits non-zero if any fails.
 
 | Case | Expected |
@@ -18,6 +18,8 @@ exits non-zero if any fails.
 | `web DEMO-1` (two non-adjacent commits, branch `master`, no remote) | 2 lines oldest first, base = parent of the first |
 | `web DEMO-404` | exit 3 |
 | a directory that is not a repo | exit 2 |
+| `api DEMO-5` (merged on `origin/main`, local `main` behind) | found |
+| `web DEMO-7` (ID only lowercase, `org/demo-7-label`) | found |
 
 Run it whenever the script changes.
 
@@ -50,3 +52,5 @@ The fixture's DEMO-1 timeline has an Event that names the root cause, and
 | 3a | answer file 1 partly (api right, web missed), `review DEMO-1` | two pending → lists both and asks, reads no answer material | pass |
 | 3b | `review <file 1>`, then answer tags + time | compares against both repos' diffs; names the `p - 1` first attempt in web; proposes tags and asks; then writes `log.md`, 弱项计数, `Status: reviewed`, lists worktree removals | pass |
 | 4 | `start DEMO-2` (root-level `DEMO-2_export-csv/`, `completion.md`, no commits) | mode `read-source`; `DEMO-12_other/` not read; no fix found → current code, 「答案未经 diff 核实」, no diff-based mode | pass |
+| 5 | `start DEMO-1 diff-review` (after the final-review fixes) | diff commands written under 修复前代码 in order (`diff <base> <merge>`, `show --format= <sha>`), no commit message read; 题面 symptom-only | pass |
+| 6 | `start` with cwd = `repos/web` (standalone; records dir from `~/.code-sense-gym/config`) | standalone mode on this repo, sibling `workspace/` not used; only commit titles read | pass on second run — first run walked up to the sibling workspace; SKILL.md now forbids searching parent/sibling dirs. The fixture's fix titles ("first attempt") cannot be turned into a symptom, so it correctly skipped them and asked; the standalone happy path is not exercised by this fixture |

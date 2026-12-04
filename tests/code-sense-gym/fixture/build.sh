@@ -8,8 +8,10 @@
 #       DEMO-1  fixed on a branch, merged with --no-ff  -> 1 merge commit
 #       DEMO-12 one commit on main                      -> must not match DEMO-1
 #       DEMO-3  commit on an unmerged branch            -> must not be found
+#       DEMO-5  on origin/main only; local main is behind -> must be found
 #   <dest-dir>/repos/web   default branch master, no remote
 #       DEMO-1  "first attempt", unrelated chore, "correct first attempt"
+#       DEMO-7  appears only lowercase ("org/demo-7-label") -> must be found
 #   <dest-dir>/workspace   ecosystem.md + conventions.md, tickets/DEMO-1/ (bug,
 #       Status: complete, a timeline Event that names the root cause),
 #       DEMO-12_other/ and DEMO-2_export-csv/ (feature, completion.md) at the root
@@ -45,6 +47,12 @@ echo "# wip" >> config.py
 "${G[@]}" remote add origin "$DEST/repos/api-origin.git"
 "${G[@]}" fetch -q origin
 "${G[@]}" remote set-head origin main
+# DEMO-5: merged on origin/main, but the local main is behind (common on a
+# work machine that fetches but works on other branches).
+echo "timeout = 30" >> config.py
+"${G[@]}" add . && commit 2026-10-08 "fix(DEMO-5): request timeout"
+"${G[@]}" push -q origin main
+"${G[@]}" reset -q --hard HEAD~1
 
 # --- web ---------------------------------------------------------------
 W="$DEST/repos/web"; mkdir -p "$W"; cd "$W"
@@ -57,6 +65,9 @@ echo '{}' > deps.json
 "${G[@]}" add . && commit 2026-10-03 "chore: bump deps"
 printf 'export const pageLabel = (p) => `Page ${p + 1}`;\n' > pager.js
 "${G[@]}" add . && commit 2026-10-04 "fix(DEMO-1): correct first attempt"
+# DEMO-7: ID only in lowercase, as in a branch-name merge title.
+echo '// label' >> pager.js
+"${G[@]}" add . && commit 2026-10-09 "Merge pull request #3 from org/demo-7-label"
 
 # --- workspace -----------------------------------------------------------
 cd "$DEST/workspace"
