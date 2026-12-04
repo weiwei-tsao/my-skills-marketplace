@@ -35,6 +35,7 @@ Interactive version: [docs/ticket-lifecycle.html](docs/ticket-lifecycle.html) (d
 | `structured-bug-fix` | Diagnosing a bug, especially when the symptom and root cause live in different repos or layers | Works in any repo |
 | `handoff` | Saving state before a session ends, or resuming one | Uses `.handoff/HANDOFF.md` at repo root |
 | `complete-ticket` | Turning a finished ticket into durable private and public-safe knowledge | Draft mode only |
+| `observe` | Recording a small repo detail found mid-ticket so later tickets can find it | Writes nothing; shows the lines to keep elsewhere |
 
 Commands (user-invoked only — the model cannot call them on its own):
 
@@ -153,6 +154,25 @@ re-checked against the current code before it supports a claim, and recorded
 under `## Prior knowledge` in `investigation.md` as ✅ confirmed, ⚠️ changed,
 ❌ gone or contradicted, or not used. When nothing matches, it says so in one
 line and investigates as usual.
+
+## Repo observations
+
+An observation is one line saying what was seen, where and when. It is a
+lead for later tickets, not a conclusion, and it does not claim the detail
+still holds. Ask for one in conversation (for example "record this as
+knowledge: the retry flag in `billing-api` is read in `config/loader`") or
+type `/ai-engineering-workspace:observe`. `observe` shows the proposed lines
+and writes nothing until you confirm them.
+
+Confirmed lines are appended to `knowledge/private/repos/<repo>.md`, or to
+`knowledge/private/repos/_cross-repo.md` when they span repos. Investigate
+reads the files for the ticket's repos and re-checks each line against the
+current code. Existing workspaces add one line to `conventions.md`'s
+"Knowledge sources":
+
+```
+- `knowledge/private/repos/` — repo observations, one file per repo (written by observe); open only the files for this ticket's repos
+```
 
 ## Ticket completion
 

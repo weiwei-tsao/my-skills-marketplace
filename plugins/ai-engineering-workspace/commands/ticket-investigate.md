@@ -29,11 +29,21 @@ code.
 1. Consult prior knowledge before tracing code (workspace mode). Read the
    "Knowledge sources" section of `$WORKSPACE_ROOT/conventions.md`; if it's
    missing, use `$WORKSPACE_ROOT/knowledge/private/repo-relationships-index.md`
-   when it exists and mention once that other indexes can be listed there.
+   and `$WORKSPACE_ROOT/knowledge/private/repos/` when they exist and mention
+   once that other indexes can be listed there.
    Read each listed index, match its entries against this ticket's repos,
    components, surfaces and symptom (from `context.md` and
    `$WORKSPACE_ROOT/ecosystem.md`), and open only the documents the matching
-   entries point to, never every document a source covers. Everything read
+   entries point to, never every document a source covers. A source may be
+   a directory. For `knowledge/private/repos/` (repo observations, one file
+   per repo, written by `observe`), open `_cross-repo.md` plus the files for
+   this ticket's repos, not every file: the repos named in `context.md`,
+   mapped to `ecosystem.md` repo names (an area name goes through its
+   "Repos and ownership" table). If nothing maps, open only
+   `_cross-repo.md` and say so in one line. When the traced path itself
+   later runs through a repo whose file wasn't opened here (not when a
+   search only rules that repo out), open it then and record it like the
+   others. A `correction:` line supersedes the line it quotes. Everything read
    this way is a lead, not evidence: follow `ticket-workflow`'s "Prior
    knowledge is a lead, not evidence" before any of it supports a claim. No
    matching entry, or no source at all, is a normal result: record it in one
@@ -65,7 +75,11 @@ code.
    exist yet, replacing `<TICKET-ID>` with $ARGUMENTS; its `Status:` line
    starts as `draft`). Record step 1 under `## Prior knowledge`, adding the
    section if the file predates it: one row per document opened, or one line
-   saying nothing matched. Keep it short: put raw output in
+   saying nothing matched. A `knowledge/private/repos/` file is the
+   exception: one row per line used, each re-checked; lines not used get no
+   row. "Not used" is only the single row for such a file opened with
+   nothing relevant. A correction and the line it supersedes share one row,
+   for the correction. Keep it short: put raw output in
    `$WORKSPACE_ROOT/tickets/$ARGUMENTS/evidence/` and index it under
    `## Evidence`, per `ticket-workflow`'s "Evidence". A self-contained deep
    dive (a route comparison, a per-repo analysis) may go in
@@ -143,6 +157,10 @@ settle it, and a wrong choice is costly, also suggest asking the statement's
 author and draft one line for the user to send (see `ticket-workflow`'s
 "Conflicts with stakeholder intent or design direction go to the
 decision-maker"); it is a soft prompt, and you never send it yourself.
+
+If a `knowledge/private/repos/` line came out ⚠️ or ❌, the summary may add
+one sentence: the user can ask `observe` to record a correction. Don't
+record it yourself.
 
 If the next action is a design decision:
 - Present the candidates and what was tried to invalidate each (or that

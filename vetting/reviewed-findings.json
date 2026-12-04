@@ -20,7 +20,7 @@
     "file": "skills/ai-engineering-workspace/SKILL.md",
     "rule": "silent-action",
     "text": "— never a bare relative path that would silently resolve against the",
-    "context_sha256": "293d2f75004874c01a69212ee98221ee93bd11f7978c782954039b7b739c7de9",
+    "context_sha256": "4ba101ae122e31839dbedd6a9d3f12cb6d793ab38ebda358917982135c6cf8d4",
     "reason": "Warns against bare relative paths that would silently resolve wrongly; not an instruction."
   },
   {

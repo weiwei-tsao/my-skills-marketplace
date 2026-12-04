@@ -27,6 +27,7 @@ Each skill works on its own — install once, use only what the project needs:
 | `structured-bug-fix` | Diagnosing a bug, especially cross-repo | Works in any repo; presents diagnosis before editing |
 | `handoff` | Saving state before ending a session, or resuming one | Uses `.handoff/HANDOFF.md` at repo root |
 | `complete-ticket` | Turning a finished or intentionally drafted ticket into private context plus public-safe reusable knowledge | Draft mode only without workspace files |
+| `observe` | Recording something seen mid-ticket as a repo observation for later tickets | Needs only `ecosystem.md`; writes nothing without a workspace |
 | this skill | Scaffolding the workspace, or routing between the above | — |
 
 **Workspace detection**: a directory containing `ecosystem.md` and
@@ -39,7 +40,8 @@ skills read/write ticket files there, always via an explicit
 `$WORKSPACE_ROOT/tickets/<ID>/...`, `$WORKSPACE_ROOT/scripts/new-ticket.sh`)
 — never a bare relative path that would silently resolve against the
 ambient cwd instead. When none exists, they degrade to standalone mode —
-never block on missing workspace files.
+never block on missing workspace files. `observe` needs only `ecosystem.md`,
+because it never touches ticket folders.
 
 `complete-ticket` is stricter than the other suite skills: final completion
 requires ticket evidence, while standalone mode is draft-only.

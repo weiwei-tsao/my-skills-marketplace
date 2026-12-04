@@ -29,6 +29,7 @@ AI 编程会话很短，每次都从零开始；而一个工程 ticket 往往要
 | `structured-bug-fix` | 诊断 bug，尤其是现象和根因不在同一个 repo 或同一层的时候 | 任何 repo 都能用 |
 | `handoff` | 会话结束前存档，或恢复上一个会话 | 存到 repo 根目录的 `.handoff/HANDOFF.md` |
 | `complete-ticket` | 把做完的 ticket 沉淀成私有记录和可公开的知识 | 只能出草稿 |
+| `observe` | 把做 ticket 时发现的小细节记成一条观察，方便以后的 ticket 找到 | 不写任何文件，只展示要保留的行 |
 
 命令（只能由用户调用，模型不能自己触发）：
 
@@ -124,6 +125,16 @@ handoff 文件用来代替旧会话的历史，所以要保持精简（大约 1,
 ## 已有知识
 
 Investigate 开始时，会先读 `conventions.md` 的 "Knowledge sources" 里列出的跨 ticket 知识索引（默认是 `complete-ticket` 的 `knowledge/private/repo-relationships-index.md`，也可以加上你自己的，比如按领域整理的 findings 文件）。只打开和本 ticket 匹配的条目所指的文档，并且只当作线索、不当作证据：每条在支撑任何结论之前，都要对照当前代码重新核实，然后记在 `investigation.md` 的 `## Prior knowledge` 里，标为 ✅ 已确认、⚠️ 已变化、❌ 已不存在或被推翻，或"未使用"。没有匹配的条目时，用一行说明，然后照常调查。
+
+## 仓库观察记录
+
+观察记录是一行文字，写明看到了什么、在哪里、什么时候。它只是给以后 ticket 的线索，不是结论，也不保证细节现在仍然成立。直接在对话里说就行（例如"把这个记录下来作为知识：`billing-api` 的重试开关是在 `config/loader` 里读取的"），或者输入 `/ai-engineering-workspace:observe`。`observe` 会先展示拟写入的行，你确认之前不会写任何内容。
+
+确认后的行会追加到 `knowledge/private/repos/<repo>.md`，跨多个 repo 的写到 `knowledge/private/repos/_cross-repo.md`。Investigate 会读本 ticket 涉及的 repo 对应的文件，并把每一行对照当前代码重新核实。已有的工作区需要在 `conventions.md` 的 "Knowledge sources" 里手动加一行：
+
+```
+- `knowledge/private/repos/` — repo observations, one file per repo (written by observe); open only the files for this ticket's repos
+```
 
 ## 结案
 

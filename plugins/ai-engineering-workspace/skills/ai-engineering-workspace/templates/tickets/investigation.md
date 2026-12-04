@@ -11,7 +11,10 @@ Status: draft
 <!-- Cross-ticket knowledge consulted before tracing (conventions.md
      "Knowledge sources"). Leads, not evidence: anything a fact relies on
      still needs a current anchor. One row per document opened, or one line
-     saying nothing matched. -->
+     saying nothing matched. For a knowledge/private/repos/ file: one row
+     per line used (lines not used get no row; a correction and the line it
+     supersedes share one row, for the correction), or a single "not used"
+     row if nothing in it was relevant. -->
 
 | Source | What it said | Re-checked against | Result |
 |---|---|---|---|
