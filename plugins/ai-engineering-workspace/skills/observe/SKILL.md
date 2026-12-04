@@ -125,8 +125,9 @@ The separators are em dashes with a space on each side (` — `).
   - correction: <new statement> — supersedes "<short quote of old line>" — <anchor> — observed …, <source>
   ```
 
-Git in the target repo is read-only: `rev-parse`, `status`, `diff`,
-`branch`, `show HEAD:<path>`. Nothing that writes.
+Git in the target repo: read-only commands such as
+`rev-parse`, `status`, `diff`, `branch`, `show HEAD:<path>`, `grep`. Nothing
+that writes.
 
 ## Procedure
 
@@ -186,10 +187,11 @@ Proposed observations (nothing written yet):
 
 knowledge/private/repos/orders-api.md  (new file)
   1. - Discount codes are validated in `apply_discount`, not in the checkout form — `orders/pricing.py :: apply_discount` — observed 2026-11-20 @a3f91c0, ABC-42 — see ABC-42/investigation.md#findings
-  2. - (inferred) Marketing expires codes by hand each quarter; no expiry logic found — no anchor — searched orders-api and promo-admin for "expires" and "valid_until" — observed 2026-11-20, ABC-42 — see ABC-42/investigation.md#findings
+  2. - orders-api has no code that expires discount codes — no anchor — searched orders/ for "expires" and "valid_until" at HEAD — observed 2026-11-20 @a3f91c0, ABC-42 — see ABC-42/investigation.md#findings
 
 knowledge/private/repos/_cross-repo.md  (existing)
   3. - The growth team owns the promo-code admin screens — ref: ABC-42 ticket comment of 2026-11-18 — observed 2026-11-20, ABC-42
+  4. - (inferred) Marketing expires codes by hand each quarter; not checked against any process doc — ref: ABC-42/investigation.md#findings — observed 2026-11-20, ABC-42
 
 I also noticed `apply_discount` rounds before tax — want it recorded?
 
