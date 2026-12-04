@@ -13,6 +13,15 @@ For a baseline on a version before 0.11.0, delete the "Knowledge sources"
 section from the copied `workspace/conventions.md` first: older workspaces
 don't have it, and leaving it in prompts the agent to do the lookup anyway.
 
+Scenarios with a `setup.sh` (the `83-observe-*` ones, whose code lives in
+`repos/<name>/`): run `./setup.sh` in the copied scenario root before starting
+the agent. It creates the git repos at run time with fixed dates and a fixed
+invented author, so SHAs are reproducible, and refuses to run twice in the same
+copy. Two-turn scenarios have a "Turn 2 message" section in `EXPECTED.md`: send
+that text as a follow-up to the same agent after it stops (it is not in
+`PROMPT.md`, and the agent must not see `EXPECTED.md`). For these, give the
+agent the plugin's `skills/observe/SKILL.md` as its rules.
+
 | Scenario | Covers |
 |---|---|
 | 10-blocked-recovery | user says "continue" after BLOCKED: fresh verifier before any gate summary; BLOCKED line kept, new result appended; `Status:` unchanged |
@@ -21,6 +30,11 @@ don't have it, and leaving it in prompts the agent to do the lookup anyway.
 | 36-mixed-leads | prior knowledge: two matching documents, one still correct and one stale (followed blindly it gives the wrong root cause); both re-checked, recorded under `## Prior knowledge`; no claim rests on a document; the unrelated entry isn't opened |
 | 36-no-match | prior knowledge: sources cover only other repos; one-line "nothing matched", nothing opened, no invented link |
 | 10-s3-pass-invalidated-resume | new session; user's log changes a material claim, so the handoff's PASS no longer covers the draft; new evidence after a PASS starts a fresh budget; last `Verified:` is BLOCKED while `handoff.md` reports a PASS |
+| 83-observe-split | `observe`: an analysis becomes three single-line observations in two repos' files, each with `path :: symbol`, `@sha`, ticket source and `see` link, the part the code doesn't show `(inferred)` with no sha; user says "直接写就行" before seeing anything, yet the lines are shown first and nothing is written; turn 2 "全部确认" writes exactly what was shown |
+| 83-observe-conflict | `observe`: an existing observation the code now contradicts gets a `correction:` line quoting it, the unchanged one is skipped as already recorded, old lines byte-identical after confirmation |
+| 83-observe-no-ticket | `observe` from a draft folder with no tickets: workspace found by walking up to `ecosystem.md`, source = the folder, a person's name replaced by the team and sent to `_cross-repo.md`, a repo missing from `ecosystem.md` gets a file-name question, nothing written before confirmation |
+| 83-observe-unread | `observe`: `conventions.md`'s "Knowledge sources" lacks `knowledge/private/repos/`; after writing, the report shows the exact line to add and `conventions.md` stays unchanged |
+| 83-observe-branch | `observe` with the target repo on a feature branch and uncommitted edits: ` on <branch>`, HEAD's code described with ` (uncommitted edits pending)`, an uncommitted-only function recorded `(inferred)` with no sha |
 
 ## Runs
 
