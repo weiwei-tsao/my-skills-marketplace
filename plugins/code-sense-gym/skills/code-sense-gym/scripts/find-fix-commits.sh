@@ -19,8 +19,13 @@ repo=${1:-}; id=${2:-}
 if [ -z "$repo" ] || [ -z "$id" ]; then
   echo "usage: find-fix-commits.sh <repo-dir> <TICKET-ID>" >&2; exit 2
 fi
-if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+if ! top=$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null); then
   echo "not a git repo: $repo" >&2; exit 2
+fi
+# A plain folder inside some other repo (e.g. a placeholder in a committed
+# notes workspace) must not be searched as if it were that repo.
+if [ "$(cd "$repo" && pwd -P)" != "$(cd "$top" && pwd -P)" ]; then
+  echo "not the top of a git repo: $repo (it is inside $top)" >&2; exit 2
 fi
 
 # Default branch: prefer the remote-tracking ref (origin/<default>), because a

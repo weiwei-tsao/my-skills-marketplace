@@ -22,7 +22,8 @@
 ```
 
 `start` 的设计保证它不读答案：只读 `context.md`、`implementation.md` 的
-`Status:` 那一行、`timeline.md` 的日期和事件，以及 commit hash。它的回复
+`Status:` 那一行、`timeline.md` 的日期和事件，以及 commit hash。唯一的
+例外是 `decision-quiz`：它要读真实 diff 来出 3 道题，但只写出题目。它的回复
 固定为四行（练习文件、修复前代码、找到几个修复 commit、提醒），不给提示。
 
 ## 练习模式
@@ -48,7 +49,7 @@
 
 真实修复用 `git log <默认分支> --first-parent --grep=<ID>` 在每个本地已克隆
 的仓库里查找，所以没合并的改动不会被当成答案。修复前的代码是放在
-`~/.code-sense-gym/worktrees/` 下的独立 worktree。找不到修复 commit 时，
+`~/.code-sense-gym/worktrees/<练习文件名>/` 下的独立 worktree。找不到修复 commit 时，
 bug 题会改成"找出修复在哪、解释为什么这样修"，并标注答案未经 diff 核实。
 
 ## 不会做的事
@@ -69,6 +70,15 @@ bug 题会改成"找出修复在哪、解释为什么这样修"，并标注答�
   仓库；独立模式下由你指定目录，如果那个位置会被 git 提交，会提醒你。
 
 ## 快速开始
+
+安装：
+
+```text
+/plugin marketplace add weiwei-tsao/my-skills-marketplace
+/plugin install code-sense-gym@my-skills
+```
+
+然后：
 
 ```text
 /code-sense-gym:start            # 让它来挑

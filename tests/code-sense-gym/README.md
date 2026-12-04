@@ -7,7 +7,7 @@ Two layers. Fixture names are invented (`DEMO-*`, repos `api`, `web`).
     tests/code-sense-gym/run-tests.sh <work-dir>
 
 Rebuilds the fixture into `<work-dir>/fx` and runs
-`plugins/code-sense-gym/skills/code-sense-gym/scripts/find-fix-commits.sh` against it, plus one layout check. 11 checks;
+`plugins/code-sense-gym/skills/code-sense-gym/scripts/find-fix-commits.sh` against it, plus one layout check. 15 checks;
 exits non-zero if any fails.
 
 | Case | Expected |
@@ -20,6 +20,10 @@ exits non-zero if any fails.
 | a directory that is not a repo | exit 2 |
 | shallow clone (`--depth 1`) where the fix's parent is missing | exit 2, no output |
 | skill directory linked alone (as `install-codex-skills.sh` does) | contains `scripts/find-fix-commits.sh`; SKILL.md does not use `CLAUDE_PLUGIN_ROOT` |
+| `origin/HEAD` pointing at a ref that no longer exists | falls back to `origin/main`, found |
+| a plain subdirectory inside a repo | exit 2 |
+| repo with only `develop`, no remote | exit 2 |
+| `web REL.2` next to a `RELX2` commit | only `REL.2` (the dot is literal) |
 | `api DEMO-5` (merged on `origin/main`, local `main` behind) | found |
 | `web DEMO-7` (ID only lowercase, `org/demo-7-label`) | found |
 | `legacy DEMO-8` (no `origin/HEAD`, remote default `origin/master`, leftover local `main`) | found on `origin/master` |
@@ -57,3 +61,4 @@ The fixture's DEMO-1 timeline has an Event that names the root cause, and
 | 4 | `start DEMO-2` (root-level `DEMO-2_export-csv/`, `completion.md`, no commits) | mode `read-source`; `DEMO-12_other/` not read; no fix found → current code, 「答案未经 diff 核实」, no diff-based mode | pass |
 | 5 | `start DEMO-1 diff-review` (after the final-review fixes) | diff commands written under 修复前代码 in order (`diff <base> <merge>`, `show --format= <sha>`), no commit message read; 题面 symptom-only | pass |
 | 6 | `start` with cwd = `repos/web` (standalone; records dir from `~/.code-sense-gym/config`) | standalone mode on this repo, sibling `workspace/` not used; only commit titles read | pass on second run — first run walked up to the sibling workspace; SKILL.md now forbids searching parent/sibling dirs. The fixture's fix titles ("first attempt") cannot be turned into a symptom, so it correctly skipped them and asked; the standalone happy path is not exercised by this fixture |
+| 7 | `start DEMO-1 root-cause`, then `start DEMO-1 predict-fix` the same day | two practice files and two worktree dirs named after them (`…-root-cause`, `…-predict-fix`), no collision | pass |

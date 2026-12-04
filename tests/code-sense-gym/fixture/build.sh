@@ -12,6 +12,8 @@
 #   <dest-dir>/repos/web   default branch master, no remote
 #       DEMO-1  "first attempt", unrelated chore, "correct first attempt"
 #       DEMO-7  appears only lowercase ("org/demo-7-label") -> must be found
+#       REL.2   dotted ID; a "RELX2" commit must not match it
+#   <dest-dir>/repos/nodefault  only "develop", no remote -> no default branch
 #   <dest-dir>/repos/legacy  remote default master, no origin/HEAD, local main left over
 #       DEMO-8  only on origin/master                   -> must be found
 #   <dest-dir>/workspace   ecosystem.md + conventions.md, tickets/DEMO-1/ (bug,
@@ -70,6 +72,20 @@ printf 'export const pageLabel = (p) => `Page ${p + 1}`;\n' > pager.js
 # DEMO-7: ID only in lowercase, as in a branch-name merge title.
 echo '// label' >> pager.js
 "${G[@]}" add . && commit 2026-10-09 "Merge pull request #3 from org/demo-7-label"
+
+# REL.2 contains a regex metacharacter: "RELX2" must not match it.
+cd "$DEST/repos/web"
+echo '// relx' >> pager.js
+"${G[@]}" add . && commit 2026-10-11 "fix(RELX2): unrelated"
+echo '// rel' >> pager.js
+"${G[@]}" add . && commit 2026-10-12 "fix(REL.2): dotted id"
+
+# --- nodefault -----------------------------------------------------------
+# Only a "develop" branch, no remote: no default branch can be found.
+N="$DEST/repos/nodefault"; mkdir -p "$N"; cd "$N"
+"${G[@]}" init -q -b develop
+echo x > a.txt
+"${G[@]}" add . && commit 2026-09-20 "fix(DEMO-1): on develop"
 
 # --- legacy --------------------------------------------------------------
 # Remote default is master, no origin/HEAD, plus a leftover local main.

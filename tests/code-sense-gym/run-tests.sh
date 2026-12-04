@@ -82,5 +82,29 @@ ln -s "$SKILL_DIR" "$WORK/codex-skills/code-sense-gym"
 [ -f "$WORK/codex-skills/code-sense-gym/scripts/find-fix-commits.sh" ] && ! grep -q 'CLAUDE_PLUGIN_ROOT' "$SKILL_DIR/SKILL.md"
 check "skill dir alone (Codex install) contains the script; SKILL.md has no CLAUDE_PLUGIN_ROOT" $?
 
+# 12. origin/HEAD points at a ref that no longer exists -> fall back, not crash
+git clone -q "file://$WORK/fx/repos/api-origin.git" "$WORK/fx/repos/renamed" 2>/dev/null
+git -C "$WORK/fx/repos/renamed" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/gone
+run "$WORK/fx/repos/renamed" DEMO-1
+[ "$CODE" = 0 ] && [ "$(printf '%s' "$OUT" | grep -c .)" = 1 ]
+check "renamed: dangling origin/HEAD falls back to origin/main" $? "(code=$CODE)"
+
+# 13. a plain subdirectory inside a repo is not that repo
+mkdir -p "$API/sub"
+run "$API/sub" DEMO-1
+[ "$CODE" = 2 ]; check "subdirectory of a repo -> exit 2" $? "(code=$CODE)"
+
+# 14. no default branch at all
+run "$WORK/fx/repos/nodefault" DEMO-1
+[ "$CODE" = 2 ]; check "nodefault (only develop): exit 2" $? "(code=$CODE)"
+
+# 15. regex metacharacters in the ID are literal
+run "$WEB" REL.2
+n=$(printf '%s' "$OUT" | grep -c .)
+relx=$(git -C "$WEB" log master --format=%H --grep='RELX2' -F)
+printf '%s\n' "$OUT" | cut -f1 | grep -q "$relx"; nomatch=$?
+[ "$CODE" = 0 ] && [ "$n" = 1 ] && [ "$nomatch" != 0 ]
+check "web REL.2: dot is literal (RELX2 not matched)" $? "(code=$CODE lines=$n)"
+
 total=$((pass+fail))
 if [ "$fail" = 0 ]; then echo "PASS $pass/$total"; else echo "FAIL $fail/$total"; exit 1; fi

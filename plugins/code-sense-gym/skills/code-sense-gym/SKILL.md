@@ -123,6 +123,7 @@ bash "<this skill's directory>/scripts/find-fix-commits.sh" <repo-dir> <ID>
 this skill loaded (the folder holding this SKILL.md). Use that real path;
 do not guess an install location.
 
+Pass each repo's top-level directory (a folder inside a repo is refused).
 Output, oldest first, tab-separated: `sha  kind(merge|commit)  date  base`.
 Exit 3 = none in this repo; exit 2 = not usable (say which repo and why).
 It searches only the default branch's first-parent line, so unmerged work
@@ -130,7 +131,11 @@ never appears. Never substitute `git log --all` or read commit messages.
 
 - Repo baseline = `base` of the first line. Create a detached worktree
   there, **outside every repo and outside the workspace**:
-  `git -C <repo> worktree add --detach ~/.code-sense-gym/worktrees/<date>-<ID>[-n]/<repo-name> <base>`
+  `git -C <repo> worktree add --detach ~/.code-sense-gym/worktrees/<practice-name>/<repo-name> <base>`
+  where `<practice-name>` is the practice file's name without `.md`
+  (`YYYY-MM-DD-<ID>-<mode>[-n]`). Choose the practice file name first, so
+  the two always share the same suffix and two practices never share a
+  worktree directory.
 - Answer for review = each line in order: `git diff <base> <sha>` for
   `merge`, `git show <sha>` for `commit`; the final state wins.
 - Tell the user one line only: "Found N fix commits in M repos (K merges)."

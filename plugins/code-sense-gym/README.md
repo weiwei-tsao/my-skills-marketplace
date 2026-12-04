@@ -25,7 +25,9 @@ each has a symptom (`context.md`) and an answer of record (the real fix diff).
 
 `start` is built so that it never reads the answer: only `context.md`, the
 `Status:` line of `implementation.md`, the dates and events in
-`timeline.md`, and commit hashes. Its reply is four fixed lines (practice
+`timeline.md`, and commit hashes. The one exception is `decision-quiz`,
+which reads the real diff to write its three questions and writes only the
+questions. Its reply is four fixed lines (practice
 file, pre-fix code, number of fix commits found, reminder) with no hints.
 
 ## Modes
@@ -52,7 +54,8 @@ can name one instead: `/code-sense-gym:start ABC-123 design-first`.
 
 The real fix is found with `git log <default branch> --first-parent
 --grep=<ID>` in each locally cloned repo, so unmerged work is never used.
-The pre-fix code is a detached worktree under `~/.code-sense-gym/worktrees/`.
+The pre-fix code is a detached worktree under
+`~/.code-sense-gym/worktrees/<practice file name>/`.
 If no fix commit is found, a bug becomes "find where this was fixed and
 explain why", marked as not verified against a diff.
 
@@ -75,6 +78,15 @@ explain why", marked as not verified against a diff.
   choose the folder and get a warning if it would be committed.
 
 ## Quick start
+
+Install:
+
+```text
+/plugin marketplace add weiwei-tsao/my-skills-marketplace
+/plugin install code-sense-gym@my-skills
+```
+
+Then:
 
 ```text
 /code-sense-gym:start            # let it pick
