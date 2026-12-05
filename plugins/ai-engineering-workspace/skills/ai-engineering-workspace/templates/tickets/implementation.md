@@ -77,8 +77,8 @@ Baseline: <target branch> @ <merge-base sha>
 - [ ] Existing user/unrelated diff preserved
 - [ ] Every behavior change since the baseline listed and covered by its citation
 - [ ] No reopened decision waiting for its owner
-- [ ] Every "Always read" convention for the repo recorded under Conventions applied
-- [ ] Every negative check has an observed control, or is unverified and accepted by the user
+- [ ] Every "Always read" convention for the repo recorded under Conventions applied (workspace mode)
+- [ ] Every required check in test.md has a result; any unverified one accepted by the user
 - [ ] Verification commands passed or were explicitly N/A
 - [ ] Changed files listed in this ticket record
 - [ ] Known risks and rollback notes recorded

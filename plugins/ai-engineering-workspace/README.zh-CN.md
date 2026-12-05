@@ -128,7 +128,7 @@ Investigate 开始时，会先读 `conventions.md` 的 "Knowledge sources" 里�
 
 ## 每次改动都适用的规范
 
-有些文档适用于一个 repo 的每次改动，和 ticket 的领域无关：PR 和 review 规范、本地怎么运行和检查、用什么工具。按领域匹配查不到它们，所以要列在 `conventions.md` 的 "Always read" 里，按 repo 或环境限定。Investigate 会记录它们；Implement 在编辑之前、选择验证方式之前，都会重新读原文，并把每条规范记在 `implementation.md` 的 `## Conventions applied` 里。规范决定改到的文件要遵守什么，最小 diff 决定改哪些文件。已有的工作区需要手动加这一节（升级从不修改 `conventions.md`）：
+有些文档适用于一个 repo 的每次改动，和 ticket 的领域无关：PR 和 review 规范、本地怎么运行和检查、用什么工具。按领域匹配查不到它们，所以要列在 `conventions.md` 的 "Always read" 里，按 repo 或环境限定（只在有 workspace 时生效）。Investigate 会列出它们，当某份规范会影响方案选择或验证设计时提前读；Implement 在编辑之前、选择验证方式之前，都会读原文，并把每条规范记在 `implementation.md` 的 `## Conventions applied` 里。规范决定改到的文件要遵守什么，最小 diff 决定改哪些文件。已有的工作区需要手动加这一节（升级从不修改 `conventions.md`）：
 
 ```
 ## Always read
@@ -137,7 +137,7 @@ Investigate 开始时，会先读 `conventions.md` 的 "Knowledge sources" 里�
 - <repo>, local: `knowledge/local-dev.md` — 本地运行和检查
 ```
 
-检查"某件事不发生"（比如"Share 打开时弹窗不出现"）时，必须有正向对照：在同一环境、同一触发路径下，没有这个条件时它确实会发生。没有对照，这项检查就是 `unverified`，除非你明确接受，否则不能标 `complete`。
+一项检查只有在它本来可能失败时才算数。检查"某件事不发生"（比如"Share 打开时弹窗不出现"）要有正向对照：在同一环境、同一触发路径下，没有这个条件时它确实会发生。其他检查可以用已知坏版本或可控输入，证明检查会失败。拿不出这种证据，这项检查就是 `unverified`。`test.md` 把每项检查标为必验（验证某条已确认需求或 Decisions 条目）或可选。必验项漏测或 `unverified` 都会阻止 `complete`，除非你明确接受它仍未验证，并留下记录；可选项照实记录，不阻止。
 
 ## 仓库观察记录
 

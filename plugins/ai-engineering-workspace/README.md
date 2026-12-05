@@ -160,9 +160,11 @@ line and investigates as usual.
 Some documents apply to every change in a repo, whatever the ticket is
 about: PR and review conventions, how to run and check the app locally and
 with which tool. Matching by area never reaches them, so list them under
-`conventions.md`'s "Always read", scoped by repo or environment. Investigate
-records them; Implement reads the documents themselves again before editing
-and before choosing how to verify, and records each one under
+`conventions.md`'s "Always read", scoped by repo or environment (workspace
+mode only). Investigate lists them, and reads one early when it affects the
+choice of candidate or how the change will be verified; Implement reads the
+documents themselves before editing and before choosing how to verify, and
+records each one under
 `implementation.md`'s `## Conventions applied`. Conventions decide what a
 touched file must follow; minimal diff decides which files are touched.
 Existing workspaces add the section by hand (the upgrade never edits
@@ -175,11 +177,15 @@ Existing workspaces add the section by hand (the upgrade never edits
 - <repo>, local: `knowledge/local-dev.md` — running and checking the app locally
 ```
 
-A check that something does *not* happen ("the popup doesn't open while
-Share is open") counts only with a positive control: in the same
-environment, by the same trigger path, it does happen without the
-condition. Without one the check is `unverified`, and that blocks
-`complete` unless you accept it.
+A check counts only if it could have failed. For a check that something
+does *not* happen ("the popup doesn't open while Share is open"), that is a
+positive control: in the same environment, by the same trigger path, it does
+happen without the condition. Other checks can use a known-bad version or
+input that makes them fail. Without that evidence the check is `unverified`.
+`test.md` marks each check required (it verifies a confirmed requirement or
+a Decisions entry) or optional. A required check that is missing or
+`unverified` blocks `complete` unless you accept it as unverified, which is
+recorded; an optional one is recorded as it went.
 
 ## Repo observations
 

@@ -1,0 +1,20 @@
+$ node --test   (feat/WEB-40, uncommitted changes)
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+
+$ node --test test/dialogs.test.js   (src/shareDialog.js and src/accountMenu.js from main)
+ℹ tests 8
+ℹ pass 0
+ℹ fail 8
+
+$ node --test test/page.test.js   (src/offerPopup.js from main, its closeOffer exported so page.js loads)
+ℹ tests 4
+ℹ pass 1
+ℹ fail 3
+(the 8 s test passes; both "waits" tests and the D5 test fail)
+
+$ node --test test/page.test.js   (page.js without closeOfferIfShown() before opening Share: the D5 test fails)
+ℹ tests 4
+ℹ pass 3
+ℹ fail 1
