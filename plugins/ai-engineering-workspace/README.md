@@ -181,11 +181,15 @@ A check counts only if it could have failed. For a check that something
 does *not* happen ("the popup doesn't open while Share is open"), that is a
 positive control: in the same environment, by the same trigger path, it does
 happen without the condition. Other checks can use a known-bad version or
-input that makes them fail. Without that evidence the check is `unverified`.
+input that makes them fail; where that would mean changing live or shared
+state, a concrete reasoned bad case counts. Without that evidence the check
+is `unverified`.
 `test.md` marks each check required (it verifies a confirmed requirement or
-a Decisions entry) or optional. A required check that is missing or
-`unverified` blocks `complete` unless you accept it as unverified, which is
-recorded; an optional one is recorded as it went.
+a Decisions entry) or optional. A required check that failed always
+blocks `complete`. One that is missing or `unverified` blocks unless you
+accept it as unverified, which is recorded. An optional one is recorded as
+it went and doesn't block; if it turns out unable to fail, it counts as no
+evidence.
 
 ## Repo observations
 

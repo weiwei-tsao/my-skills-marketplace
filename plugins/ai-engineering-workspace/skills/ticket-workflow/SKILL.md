@@ -773,15 +773,20 @@ the check and record it in `test.md` next to the check:
   a positive control: in the same environment, by the same trigger path and
   from an equivalent starting state, show that the thing does happen without
   the condition (the offer opens at 8 s when Share stays closed), then check
-  that it doesn't with it.
-- Other checks can use a known-bad version (the baseline, or the fix
-  reverted) or a controlled input (the known-bad input above) and show the
-  check fails on it.
+  that it doesn't with it. The control observes the feature's own behavior;
+  it doesn't manufacture a failure, so the rule above doesn't excuse it.
+- Other checks use a known-bad version (the baseline, or the fix reverted)
+  or a controlled input (the known-bad input above), and show the check
+  fails on it.
+- Where producing the bad case would mean changing live or shared state,
+  the reasoned bad case above counts instead: what observable result the
+  bad case would give and why the check would tell it apart. Record it as
+  reasoned, not observed.
 
-If no such evidence can be produced, the check is `unverified`, not passed:
-say what stopped it and what would let it fail (an environment where the
-trigger fires, a fixture). Switching tool or environment fixes the tool
-choice; only observed evidence makes the check count.
+If none of these can be produced, the check is `unverified`, not passed: say
+what stopped it and what would let it fail (an environment where the trigger
+fires, a fixture). Switching tool or environment fixes the tool choice; only
+this evidence makes the check count.
 
 **Required checks decide `complete`.** Each confirmed requirement
 (`context.md`) and each Decisions entry that sets behavior needs at least one
@@ -791,9 +796,12 @@ as optional. Every required check needs a recorded result. A required check
 that is missing, not run, or `unverified` blocks `implementation.md`
 `complete`, unless the user explicitly accepts that item as unverified:
 record who accepted it and when in `test.md`, with a `timeline.md` row. A
-failed required check blocks like a failed verification command; acceptance
-doesn't apply to it. An optional check is recorded as it went (passed,
-failed, `unverified`) and doesn't block. A label is set when the check is
+required check that failed, or that turned out unable to fail (decorative),
+always blocks like a failed verification command; acceptance doesn't apply
+to it. An optional check is recorded as it went (passed,
+failed, `unverified`) and doesn't block. An optional check that turns out
+unable to fail (it accepts the known-bad input) is recorded as decorative and
+counts as no evidence for anything; it doesn't block either. A label is set when the check is
 planned: at the gate, a required check is not relabeled optional without the
 user's agreement, and a requirement whose only check is labeled optional
 still needs a required one.

@@ -66,9 +66,11 @@ Rules:
   Decorative checks). For a check that something does not happen, show it
   does happen without the condition, in the same environment and by the
   same trigger path (a positive control); for others, a known-bad version
-  or a controlled input that makes it fail. Record that next to the check in
-  `test.md`. If none can be produced, mark the check `unverified` and say
-  what stopped it and what would let it fail.
+  or a controlled input that makes it fail. Where the bad case would mean
+  changing live or shared state, state the observable bad case and why the
+  check would tell it apart, recorded as reasoned. Record that next to the
+  check in `test.md`. If none of these can be produced, mark the check
+  `unverified` and say what stopped it and what would let it fail.
 - In `test.md`, each check's `For` names the confirmed requirement or
   Decisions entry it verifies, or says `optional`. Each confirmed
   requirement and each Decisions entry that sets behavior has at least one
@@ -138,9 +140,11 @@ even runs, a missing dependency in the scratch worktree) is not a
 demonstration either way; fix the setup and rerun rather than counting it
 as evidence. If the negative control does *not* produce that expected
 rejection — the check accepts the known-bad input — that's not a neutral
-result: it's exactly the defect Decorative checks exists to catch. Treat
-it as a blocking verification failure like any other, do not mark
-`Status: complete`, and report which check turned out to be decorative.
+result: it's exactly the defect Decorative checks exists to catch. Report
+which check turned out to be decorative, and record it in `test.md`; it
+counts as no evidence. If it is a verification command or a required check,
+treat it as a blocking verification failure like any other and do not mark
+`Status: complete`. If it is an optional check, it doesn't block.
 Run negative controls on isolated/disposable test data. Do not leave
 deliberately corrupted fixtures or other negative-control state in the
 working tree when `Status:` is marked `complete` — how to isolate the

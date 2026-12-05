@@ -15,14 +15,18 @@
      For: the confirmed requirement or Decisions entry it verifies (required),
      or `optional`. Each confirmed requirement and each Decisions entry that
      sets behavior needs at least one required row; a further check of
-     something already covered may be optional. Can fail: what shows the check could
-     have failed: for "X doesn't happen", X seen happening without the
-     condition in the same environment by the same trigger path; otherwise a
-     known-bad version or input that made it fail. Result: passed / failed /
-     `unverified` (why, and what would let it fail). A required row that is
-     missing, failed or `unverified` blocks `complete`, unless the user
-     accepted it as unverified: write "accepted by <who>, <date>" and add a
-     timeline.md row. Optional rows are recorded as they went. -->
+     something already covered may be optional. Can fail: what shows the
+     check could have failed: for "X doesn't happen", X seen happening
+     without the condition in the same environment by the same trigger path;
+     otherwise a known-bad version or input that made it fail; where that
+     would mean changing live or shared state, the bad case reasoned through
+     (say "reasoned"). Result: passed / failed / `unverified` (why, and what
+     would let it fail) / decorative (accepted the known-bad input).
+     A required row that failed or is decorative always blocks `complete`.
+     A required row that is missing or `unverified` blocks too, unless the
+     user accepted it as unverified: write "accepted by <who>, <date>" and
+     add a timeline.md row. Optional rows are recorded as they went and
+     don't block; a decorative one counts as no evidence. -->
 
 | Environment / surface | Tool | Check | For | Can fail (how shown) | Result | Notes |
 |---|---|---|---|---|---|---|
