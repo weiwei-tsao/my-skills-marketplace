@@ -28,7 +28,8 @@ transitions have a durable backstop: `context.md` and `investigation.md`
 carry `Status: draft` → `confirmed` (a human confirmed the restatement or
 diagnosis); `implementation.md` carries `Status: draft` → `complete`
 (no second human confirmation needed there — the agent sets it once every
-configured verification command passed or was `N/A`). Whichever path
+configured verification command passed or was `N/A` and the Implement
+check in "Behavior changes beyond the confirmed scope" is done). Whichever path
 reaches a ticket first, a command run later still has a real precondition
 to check instead of guessing.
 
@@ -64,13 +65,17 @@ the last gate, there's nothing to sync.
 
 **Timeline.** Dated events go in `timeline.md`, not into `context.md` or
 `investigation.md` as appended notes (a `## Correction` of a claim that was
-false is the one exception). At each gate that flips a `Status:` or appends
-a `Verified:` line, and whenever a design question is raised or a design
-decision is recorded, append one row to `timeline.md` (workspace mode;
+false, and a Decisions entry added or superseded after the gate per
+"Behavior changes beyond the confirmed scope", are the exceptions). At
+each gate that flips a `Status:` or appends a `Verified:` line, whenever a
+design question is raised or a design decision is recorded, and whenever a
+behavior change is confirmed or reopened, append one row to `timeline.md` (workspace mode;
 create it from `$WORKSPACE_ROOT/tickets/_template/timeline.md` if it doesn't
 exist yet): date, Source `workflow`, who confirmed or acted, the event, and
 a note (the `Verified:` verdict; the link or "not posted" for a design
-question; who chose, among which candidates, for a decision). One row per
+question; who chose, among which candidates, for a decision; the quoted
+before/after and who confirmed it, or `reopened: <premise>`, for a behavior
+change). One row per
 event, no other upkeep. Human-facing events (Jira status changes,
 acceptance, deploys) are added when the user provides them, including
 during Finish; you can't know them yourself.
@@ -166,12 +171,13 @@ Only material claims need anchors (`file:line` or equivalent). Supporting docume
 
 **A claim's evidence burden scales with its scope, not with whether it's phrased as inclusion or exclusion.** "This code path didn't execute" is a bounded claim — one trace settles it. "This repo is not responsible" and "this is the complete root cause" are both broad claims, and both need every plausible mechanism within that scope addressed, not just the one the author happened to check — a root-cause claim that only rules in the mechanism it found, without ruling out the alternates the same evidence is also consistent with, has the identical gap as an under-scoped exclusion. Exclusion claims ("X is not the cause" / "ruled out" / "checked, not responsible" / "immune") tend to be broad by default, which is why they're easy to under-evidence: a single evidence line (e.g., one file's last-modified timestamp) rules out the one mechanism it touches, not the module/repo/theory as a whole. Route any broad claim through the same gate as the root cause — including one reached informally mid-investigation, outside the formal diagnosis write-up, if it will be stated to the user as a reason to proceed (e.g., "you can hand this off now"). A claim doesn't get to skip verification for having been discovered off to the side instead of in the template.
 
-**HARD_FAIL has five independent sources — all must be checked, none is optional:**
-1. The claim lacks sufficient positive, traceable evidence. Absence of contradictory evidence is not sufficient for PASS. For a broad claim (an exclusion covering a whole module/repo/theory, or a root cause asserted as complete), evidence sufficient to address one mechanism is not sufficient for the full scope claimed — the verifier must confirm other plausible mechanisms within that scope were also addressed, not just the one path the author happened to look at. A negative claim with no stated search boundary lacks sufficient evidence by definition (see "Negative claims must expose their search boundary").
+**HARD_FAIL has six independent sources — all must be checked, none is optional:**
+1. The claim lacks sufficient positive, traceable evidence. Absence of contradictory evidence is not sufficient for PASS. For a broad claim (an exclusion covering a whole module/repo/theory, or a root cause asserted as complete), evidence sufficient to address one mechanism is not sufficient for the full scope claimed — the verifier must confirm other plausible mechanisms within that scope were also addressed, not just the one path the author happened to look at. A negative claim with no stated search boundary lacks sufficient evidence by definition (see "Negative claims must expose their search boundary"). A risk raised by a verifier, a review or a precedent and stated as verified with no evidence from a matching environment lacks positive evidence in the same way.
 2. The repo contains material evidence that contradicts the claim — found by independently inspecting nearby/relevant code, not just the anchors the draft supplied. Give the verifier full read access to the repo, not just the cited ranges.
 3. The draft contradicts something already `confirmed`/`complete` in an earlier-phase ticket document — only checked where the calling command hands the verifier that earlier document (v1: `context.md` at the Investigate gate only, see scope note below). Read that document per the superseding-`## Correction` rule above first: a claim its own `## Correction` section already overturned is not the document's current position, so a draft that agrees with the correction (and disagrees only with the stale original) is not a contradiction. Once read that way, a contradiction says two claims disagree, not which one is wrong. If the draft's claim is the one that's unsupported or incorrect, fix or downgrade the draft (source 1) and leave the earlier document alone. Only append the earlier document's append-only `## Correction (<date>)` note (never a rewrite) when the new evidence shows the earlier document's current claim, not the draft's, no longer holds.
 4. The draft treats a design choice (see "Design decisions are not findings") as settled: it sits under Decisions with no recorded choice by the decision owner, or it is filed as a hypothesis and marked resolved, or a candidate comparison counts an unverified claim as a cost or benefit without marking it unverified, or it is recorded in `context.md` (as an answered Open question or an appended update) with no matching Decisions entry, or it presents one candidate with neither a plausible alternative nor an explanation of why no second candidate exists, or a plausible candidate has neither a recorded falsification attempt nor an explicit "untested" with the reason. Declaring no preference does not waive this. A design decision is never confirmed by the draft's own findings.
 5. The draft conflicts with — or can reasonably be read as conflicting with — a stakeholder's stated intent, requirement or preferred design direction recorded in `context.md` (a ticket comment, a review remark), and the draft presents the conflicting conclusion as settled or does not carry the conflict as an explicit unresolved question for the gate (see "Conflicts with stakeholder intent or design direction go to the decision-maker"). The verifier checks that the question exists and that the draft has not resolved it by its own reading; it does not require it to have been put to the decision-maker yet, because that happens at the gate, after verification. Unlike source 3, this is not settled by fixing or downgrading the draft alone: the draft must surface the conflict as a question. An ambiguous statement counts, and so does a conclusion that a candidate the statement favours is unsuitable. A statement of fact that verified evidence contradicts is not a conflict to raise; the draft says so, citing the evidence.
+6. The draft proposes a candidate, fix or next step that changes whether, when, in what order or how often an existing feature acts, outside the confirmed scope (see "Behavior changes beyond the confirmed scope"), and neither records it under Decisions with the owner's confirmation of its quoted before/after statement nor carries it under `## Open questions` for the gate. A Decisions entry that confirms only a technical route, a principle or a precedent's reading does not widen the scope; such an entry for a behavior change lists no candidates, so source 4's "among which candidates" doesn't apply to it. A risk recorded as a requirement on the strength of evidence alone, with no ticket requirement or owner decision putting it in scope, fails here too. Only checked where the calling command hands the verifier `context.md` (v1: the Investigate gate); elsewhere, report a suspected case as a SOFT_FLAG.
 
 **SOFT_FLAGS** (surfaced with the gate summary, never blocking): an unaddressed alternate explanation; scope introduced in a restatement that the source material didn't state; a conclusion reachable with fewer intermediate assumptions (fact A → guess B → assumption C → explanation D → conclusion E, when A → E would suffice).
 
@@ -288,7 +294,11 @@ When unsure, ask: *does this introduce a second, independently mutable
 representation of a concept, or a second owner of a behavior, that may
 already have one?* If the answer might be yes, treat it as a design
 decision. Not a trigger: fixing a defect in the layer that already owns the
-behavior — that is diagnosis, however large the diff.
+behavior — that is diagnosis, however large the diff. That exception covers
+the defect and its confirmed corrected behavior only: a fix that also
+changes whether, when, in what order or how often an existing feature acts,
+beyond that, is handled by "Behavior changes beyond the confirmed scope"
+below.
 
 **Handling:**
 1. Findings go under Facts. A proposed design goes under **Candidates** —
@@ -413,6 +423,128 @@ Watch especially for a conclusion that a candidate is "unsuitable",
 candidate: it needs this step before it is stated, not after. A conflict
 that is only ever fixed by downgrading your own draft, and never raised, is
 still an unsurfaced conflict.
+
+## Behavior changes beyond the confirmed scope
+
+A ticket confirms which behavior should change. A candidate, fix or diff can
+also change existing behavior that nobody confirmed. Such a change is a
+decision for its owner, not a technical route, even when the code lives in
+the layer that already owns the feature. Promotions, ads, paywalls and other
+marketing surfaces are the usual case: their timing is a product or business
+rule.
+
+**The confirmed scope** is what `context.md` confirmed (its Expected behavior
+and In scope; for a bug, the corrected behavior), plus each Decisions entry in
+`investigation.md` whose owner confirmed a quoted before/after statement. A
+Decisions entry that confirmed a technical route, a principle ("one dialog at
+a time") or a precedent's reading does not widen it, and neither does a
+direction given in chat. A feature that `context.md` merely mentions, as part
+of the symptom or as the other side of a conflict, is not thereby in scope:
+the question is whether *this change* to it was confirmed. In standalone
+mode, the confirmed scope is the request the user confirmed.
+
+**Trigger.** A change outside the confirmed scope to whether, when, in what
+order or how often an existing feature acts, including the conditions that
+trigger it (a timer, a page-view count, a guard). "Feature" means what a
+user, caller or downstream consumer can observe: in a UI, what appears and
+when; in a CLI, library, API or pipeline, the output, exit codes and emitted
+events or records, with their order, timing and retry counts. A change no
+consumer can observe (a cache or batching change with identical output) is
+not a trigger; a delay or suppression a user can see always is.
+
+### At Investigate: ask it on its own
+
+1. Write the change as a before/after statement in the terms a user or the
+   business sees: "Today, X happens. After this change, Y happens." Say what
+   triggers it before and after, and for a delayed behavior whether it
+   resumes, restarts or is cancelled. Example: "Today the newsletter promo
+   shows 8 s into the page even while Email Share is open. After this change
+   it waits until Email Share closes, then starts its 8 s again."
+2. Carry it under `## Open questions` until it is answered, and ask the
+   decision owner to confirm that statement, separately from any technical
+   choice. Never offer it only as options of a technical route when every
+   option assumes the change: choosing among them is not consent to it. If
+   an earlier confirmation took the form of a route, a principle or a
+   precedent, ask again with the statement.
+3. The owner may be a product or ad owner rather than the user. Say so if
+   the ticket or repo makes it clear, and draft the question for the user to
+   send, as in step 4 of "Design decisions are not findings". Record the
+   answer the user reports, naming who gave it; if no owner can be
+   identified, the user decides and is recorded as the decider.
+4. Record it under Decisions: the statement quoted, who confirmed it, when,
+   and where it was raised (a link, or "not posted"). It lists no
+   candidates. If the change exists to deal with a risk, add
+   `Premise: <the risk> — verified (<evidence ID>)` or `— unverified`.
+   Append a `timeline.md` row. Investigate doesn't set `Status: confirmed`
+   while one is unanswered.
+
+**When two features conflict.** First state the failure a user meets when
+both are present (for example, "Tab moves focus out of the inner dialog; one
+Escape closes both"). List "make the shared mechanism safe for both" as a
+candidate, always; if it doesn't work, record what you tried and why, as for
+any candidate. Keeping the features apart (suppressing, delaying or reordering
+one) usually covers only the cases you can schedule and is itself a behavior
+change for the steps above. A precedent that kept two specific features apart
+decided that pair in its own ticket; applying it elsewhere is a new rule, so
+say that you are extending it.
+
+### Evidence and scope are separate questions
+
+Evidence establishes what happens. Only the ticket's requirements or the
+owner's decision put a risk in scope, and only the before/after statement
+decides how it is handled. A risk raised by a verifier, a reviewer or a
+precedent ("the promo could open over the new dialogs") starts as unverified:
+- for what live users see today, check production read-only where you are
+  authorized to, per "Never manufacture failure against live or shared
+  state";
+- for a problem the branch introduces, reproduce it locally or on a test
+  environment.
+
+A verified risk is still not a requirement: showing that two pop-ups do stack
+doesn't decide that one should wait. A user restating the risk is a statement
+of fact to check, not a decision. If you can't check it, tell the user what is
+known and how it could be checked. The owner may decide to handle a risk that
+was never reproduced; record that decision with its `Premise:` still
+`unverified`.
+
+### At Implement: compare actual behavior before and after
+
+Before `implementation.md` is marked `complete`, work out from the diff, not
+the plan, how each existing feature the diff touches behaves before and
+after: its trigger conditions, guards, timers and order. Under
+`## Behavior changes`, list each change with the requirement or Decisions
+entry that allows it; the ticket's own change can be one row citing the
+`context.md` line it implements. If nothing changed, write one line naming
+what was checked: `None — checked <features, guards, timers>`.
+
+- **A citation covers only what its quote says.** If a Decisions entry says
+  "the promo waits until Email Share closes" and the diff also makes its
+  timer restart from zero, the restart is an extra change with no citation.
+- **An extra change is reverted, or confirmed** by its owner and recorded
+  under Decisions as a new entry marked `(added at Implement, <date>)`, with
+  a `timeline.md` row. Asking without an answer doesn't count. Until then,
+  Implement doesn't set `complete`.
+- **A timing change gets a targeted check**, an automated test or a manual
+  observation recorded in `test.md`, that would give a different result for
+  the plausible alternatives (resume versus restart, before versus after).
+
+### When a later fix removes a decision's reason
+
+When a fix removes the problem a Decisions entry's `Premise:` names (a
+focus-trap stack makes stacked dialogs safe, so delaying the promo no longer
+protects anything), don't keep building on that decision. Say that its reason
+is gone, and ask the owner whether it has an independent one; if not, revert
+it. Record the outcome as a new dated Decisions entry that supersedes the old
+one, plus a `timeline.md` row; it is not a `## Correction`, since the old
+entry was a decision, not a false claim. This applies at Implement. A review
+fix after `complete` goes back through `/ticket-implement`, which sets
+`implementation.md` back to `draft` and repeats this check and the
+before/after comparison.
+
+Implement may add three kinds of entry to a confirmed `investigation.md`: a
+`## Correction`, a Decisions entry `(added at Implement, <date>)`, and a
+Decisions entry that supersedes an earlier one. Nothing already there is
+rewritten.
 
 ## Negative claims must expose their search boundary
 
@@ -596,6 +728,10 @@ nodding along.
 | "It's in the dead-ends list, so I shouldn't re-check it." | Only if it records its search boundary. Without one it's a lead, not a closed door. |
 | "An earlier ticket's notes already established this, so it's a fact." | The notes are a lead. Re-check against the current code and cite the current anchor; the code may have moved or the notes may be wrong. |
 | "Nothing in the knowledge index fits exactly, but this entry is close enough." | No match is a normal result. Record it and investigate from the code; a stretched match anchors you on the wrong place. |
+| "The user already confirmed this route, or the principle or precedent behind it, so the behavior change is approved." | Only a confirmation of the before/after statement widens the confirmed scope. Choosing among routes that all assume the change, agreeing to "one dialog at a time", or pointing at a precedent is not consent to it. A precedent decided its own pair. |
+| "The risk is verified now, so handling it this way is in scope." | Evidence says what happens. Whether to handle it, and how, is the owner's before/after decision. |
+| "It only changes the show condition, so it's a technical detail." | Whether and when a feature shows is the behavior. Unless that change is in the confirmed scope, it is a decision for its owner. |
+| "The behavior changes are the ones in my plan, and they cite the decision." | Compare actual behavior before and after, from the diff. A citation covers only what its quote says: a timer that now restarts is an extra change. |
 
 ## Red flags
 
@@ -626,6 +762,9 @@ nodding along.
 - Concluding that a candidate is unsuitable when a stakeholder's stated direction in the ticket favours it, without quoting the statement and asking the decision-maker.
 - Resolving an ambiguous stakeholder statement of intent or direction by your own reading, or overriding a statement of fact with a finding you haven't verified.
 - Eliminating a candidate with a constraint nobody has verified, counting an unverified hypothesis as a cost in a comparison, or choosing a route because it sidesteps an open question.
+- Putting a behavior change to its owner only as options of a technical route, or relying on a confirmation that never stated the before/after.
+- Marking `implementation.md` `complete` with a behavior change the cited requirement or Decisions quote doesn't describe.
+- Keeping a decision after a fix removed its `Premise:`, without putting it back to its owner.
 
 ## Exit criteria
 
@@ -635,9 +774,13 @@ nodding along.
   are summarized and `investigation.md` is confirmed in workspace mode. If
   the next action is a design decision, it exits only after its owner has
   chosen among the candidates and that choice is recorded; the
-  `Status: confirmed` line is not set while one is unresolved.
+  `Status: confirmed` line is not set while one is unresolved. The same holds
+  for a behavior change outside the confirmed scope: its before/after
+  statement is confirmed by its owner and recorded under Decisions first.
 - Implement exits only after the minimal change is made, configured
-  verification has passed or is explicitly `N/A`, and `implementation.md` is
-  marked `complete`.
+  verification has passed or is explicitly `N/A`, `## Behavior changes`
+  lists every behavior change in the diff, each covered by what its citation
+  says (or `None — checked …`), each timing change has a targeted check, and
+  `implementation.md` is marked `complete`.
 - Finish exits only after PR notes, status update, implementation-repo commit
   report, and handoff are present.

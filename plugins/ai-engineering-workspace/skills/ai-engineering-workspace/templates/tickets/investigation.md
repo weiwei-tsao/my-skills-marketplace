@@ -60,7 +60,13 @@ Status: draft
 
 <!-- Human-confirmed choices only: who chose, when, among which candidates,
      and where it was raised (a link, or "not posted"). Not a place for
-     conclusions the investigation reached on its own. -->
+     conclusions the investigation reached on its own.
+     A behavior change outside the confirmed scope (ticket-workflow,
+     "Behavior changes beyond the confirmed scope") quotes its before/after
+     statement ("Today X. After this change Y."), who confirmed it, when and
+     where; it lists no candidates. A confirmed route, principle or
+     precedent doesn't count. Add `Premise: <risk> — verified (<E-ID>)` or
+     `— unverified` when the change deals with a risk. -->
 
 - 
 

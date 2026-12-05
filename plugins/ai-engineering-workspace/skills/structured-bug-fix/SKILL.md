@@ -118,7 +118,11 @@ a single entry under "Files that need changes". This
 includes any exclusion reached informally while chasing something else,
 not only the ones already written into the diagnosis draft — if you're
 about to tell the user a repo/module/theory is ruled out, add it to
-checked-not-responsible and verify it before saying so. On HARD_FAIL, fix
+checked-not-responsible and verify it before saying so. If the fix would also
+change whether, when, in what order or how often an existing feature acts
+beyond the confirmed fix, state that change as a before/after and carry it as
+an open question for its owner, per `ticket-workflow`'s "Behavior changes beyond the confirmed scope"; don't present
+the fix as settled. On HARD_FAIL, fix
 or downgrade the flagged claim and re-verify once with a new fresh verifier
 instance; if it still fails, stop, report the exact unresolved claim, and
 do not present a diagnosis; continuing after that follows "After BLOCKED" in

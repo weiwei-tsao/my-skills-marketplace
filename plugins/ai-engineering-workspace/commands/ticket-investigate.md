@@ -69,6 +69,15 @@ code.
    of the diagnosis continues as usual. Record every negative finding ("not
    found", "ruled out") with its search boundary, per "Negative claims must
    expose their search boundary".
+   Also check every candidate and next step against `ticket-workflow`'s
+   "Behavior changes beyond the confirmed scope": if it changes whether,
+   when, in what order or how often an existing feature acts outside the
+   confirmed scope, write its
+   before/after statement and carry it under `## Open questions`. When two
+   features conflict, list "make the shared mechanism safe for both" as a
+   candidate. A risk from a verifier, a review or a precedent needs evidence
+   to count as verified, and a requirement or the owner's decision to count
+   as in scope; one doesn't give the other.
 5. Record findings, evidence, open questions, and next steps into
    `$WORKSPACE_ROOT/tickets/$ARGUMENTS/investigation.md` (create it from
    `$WORKSPACE_ROOT/tickets/_template/investigation.md` if it doesn't
@@ -144,6 +153,10 @@ Do not edit any code in this phase.
    decision-maker yet, since that happens at the gate. (A statement of fact
    that verified evidence contradicts is corrected instead, citing the
    evidence.)
+   Also tell it to check HARD_FAIL source 6 against `context.md`: a
+   behavior change outside the confirmed scope is either a Decisions entry
+   quoting an owner-confirmed before/after, or an open question; a
+   confirmed route, principle or precedent doesn't count.
 
 Gate: summarize confirmed facts, likely root cause, owner, and the next
 safest action. If any finding or candidate conflicts with, or could be read
@@ -161,6 +174,13 @@ decision-maker"); it is a soft prompt, and you never send it yourself.
 If a `knowledge/private/repos/` line came out ⚠️ or ❌, the summary may add
 one sentence: the user can ask `observe` to record a correction. Don't
 record it yourself.
+
+If the draft carries a behavior change outside the confirmed scope, ask
+about it on its own, before any technical choice: "Today, X happens. After
+this change, Y happens. Do you accept that?" Follow steps 1–4 of
+`ticket-workflow`'s "Behavior changes beyond the confirmed scope" (owner,
+recording, `Premise:`). Do not set `Status: confirmed` while one is
+unanswered.
 
 If the next action is a design decision:
 - Present the candidates and what was tried to invalidate each (or that
