@@ -126,6 +126,19 @@ handoff 文件用来代替旧会话的历史，所以要保持精简（大约 1,
 
 Investigate 开始时，会先读 `conventions.md` 的 "Knowledge sources" 里列出的跨 ticket 知识索引（默认是 `complete-ticket` 的 `knowledge/private/repo-relationships-index.md`，也可以加上你自己的，比如按领域整理的 findings 文件）。只打开和本 ticket 匹配的条目所指的文档，并且只当作线索、不当作证据：每条在支撑任何结论之前，都要对照当前代码重新核实，然后记在 `investigation.md` 的 `## Prior knowledge` 里，标为 ✅ 已确认、⚠️ 已变化、❌ 已不存在或被推翻，或"未使用"。没有匹配的条目时，用一行说明，然后照常调查。
 
+## 每次改动都适用的规范
+
+有些文档适用于一个 repo 的每次改动，和 ticket 的领域无关：PR 和 review 规范、本地怎么运行和检查、用什么工具。按领域匹配查不到它们，所以要列在 `conventions.md` 的 "Always read" 里，按 repo 或环境限定（只在有 workspace 时生效）。Investigate 会列出它们，当某份规范会影响方案选择或验证设计时提前读；Implement 在编辑之前、选择验证方式之前，都会读原文，并把每条规范记在 `implementation.md` 的 `## Conventions applied` 里。规范决定改到的文件要遵守什么，最小 diff 决定改哪些文件。已有的工作区需要手动加这一节（升级从不修改 `conventions.md`）：
+
+```
+## Always read
+
+- <repo>: `knowledge/pr-review-conventions.md` — PR review 规范
+- <repo>, local: `knowledge/local-dev.md` — 本地运行和检查
+```
+
+一项检查只有在它本来可能失败时才算数。检查"某件事不发生"（比如"Share 打开时弹窗不出现"）要有正向对照：在同一环境、同一触发路径下，没有这个条件时它确实会发生。其他检查可以用已知坏版本或可控输入，证明检查会失败；如果制造坏情况要改动线上或共享状态，就具体说明坏情况会出现什么可观察结果、检查为什么能分辨，这也算数。拿不出这种证据，这项检查就是 `unverified`。`test.md` 把每项检查标为必验（验证某条已确认需求或 Decisions 条目）或可选。必验项失败始终阻止 `complete`。必验项漏测或 `unverified` 也会阻止，除非你明确接受它仍未验证，并留下记录。可选项照实记录，不阻止；如果发现它根本不会失败，就不能当作任何通过证据。
+
 ## 仓库观察记录
 
 观察记录是一行文字，写明看到了什么、在哪里、什么时候。它只是给以后 ticket 的线索，不是结论，也不保证细节现在仍然成立。直接在对话里说就行（例如"把这个记录下来作为知识：`billing-api` 的重试开关是在 `config/loader` 里读取的"），或者输入 `/ai-engineering-workspace:observe`。`observe` 会先展示拟写入的行，你确认之前不会写任何内容。

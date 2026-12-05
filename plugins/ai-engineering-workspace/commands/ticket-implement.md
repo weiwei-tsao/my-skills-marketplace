@@ -28,8 +28,15 @@ for it before editing.
 
 Before editing:
 1. Confirm the owner repo/module.
-2. Check current directory, branch, `git status`, and current diff.
-3. Summarize the intended minimal change.
+2. Workspace mode only: read the "Always read" entries in
+   `$WORKSPACE_ROOT/conventions.md` that cover this repo: the documents themselves, now, not Investigate's
+   `## Prior knowledge` record or a summary (`ticket-workflow`'s
+   "Conventions that apply to every change"). The conventions decide what a
+   file you touch must follow; minimal diff decides which files you touch.
+   If you would depart from one, name it and ask the user first. If the
+   section is missing, say once that such documents can be listed there.
+3. Check current directory, branch, `git status`, and current diff.
+4. Summarize the intended minimal change.
 
 Then make the smallest safe change.
 
@@ -52,6 +59,24 @@ Rules:
   use the default "Verification commands". Skip any entry marked `N/A` or
   left unset. Report results honestly, including failures. If the ticket
   touches multiple repos, repeat this for each repo touched.
+- Before choosing where, and with what tool, to check an environment
+  (local, staging, a browser, a simulator), read the "Always read" entries
+  for that environment (workspace mode).
+- A check counts only if it could have failed (`ticket-workflow`'s
+  Decorative checks). For a check that something does not happen, show it
+  does happen without the condition, in the same environment and by the
+  same trigger path (a positive control); for others, a known-bad version
+  or a controlled input that makes it fail. Where the bad case would mean
+  changing live or shared state, state the observable bad case and why the
+  check would tell it apart, recorded as reasoned. Record that next to the
+  check in `test.md`. If none of these can be produced, mark the check
+  `unverified` and say what stopped it and what would let it fail.
+- In `test.md`, each check's `For` names the confirmed requirement or
+  Decisions entry it verifies, or says `optional`. Each confirmed
+  requirement and each Decisions entry that sets behavior has at least one
+  required check; add one for any that has none. A further check of
+  something already covered may be optional. Don't relabel a planned
+  required check optional without the user's agreement.
 - Record what changed and how it was tested into
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md` and
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/test.md` (create them from
@@ -85,8 +110,15 @@ the check from the same baseline.
 Gate: if every verification command that ran passed (or all were `N/A`
 or unset), every change since the baseline under `## Behavior changes` is
 covered by what its citation says (asking without an answer doesn't count),
-each timing change has a targeted check, and no reopened decision is waiting
-for its owner, update
+each timing change has a targeted check, no reopened decision is waiting
+for its owner, each "Always read" convention for the repo is recorded under
+`## Conventions applied` (workspace mode; add the section if the file
+predates it), and every required check has a result: passed, or
+`unverified` and explicitly accepted as unverified by the user (recorded
+with who and when in `test.md`, and a `timeline.md` row). A required check
+that is missing, not run, failed, or `unverified` without that acceptance
+blocks; optional checks are recorded as they went and don't block. If all
+that holds, update
 `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md`'s `Status:` line
 to `complete` (if `implementation.md` predates this field and has no
 `Status:` line at all, add one directly under the H1 title reading
@@ -108,9 +140,11 @@ even runs, a missing dependency in the scratch worktree) is not a
 demonstration either way; fix the setup and rerun rather than counting it
 as evidence. If the negative control does *not* produce that expected
 rejection — the check accepts the known-bad input — that's not a neutral
-result: it's exactly the defect Decorative checks exists to catch. Treat
-it as a blocking verification failure like any other, do not mark
-`Status: complete`, and report which check turned out to be decorative.
+result: it's exactly the defect Decorative checks exists to catch. Report
+which check turned out to be decorative, and record it in `test.md`; it
+counts as no evidence. If it is a verification command or a required check,
+treat it as a blocking verification failure like any other and do not mark
+`Status: complete`. If it is an optional check, it doesn't block.
 Run negative controls on isolated/disposable test data. Do not leave
 deliberately corrupted fixtures or other negative-control state in the
 working tree when `Status:` is marked `complete` — how to isolate the

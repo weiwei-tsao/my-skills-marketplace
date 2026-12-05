@@ -54,6 +54,17 @@ Baseline: <target branch> @ <merge-base sha>
 |---|---|---|---|
 |  |  |  |  |
 
+## Conventions applied
+
+<!-- One row per "Always read" convention (conventions.md) for this repo,
+     read before editing. Followed / not applicable / departed from with the
+     user's agreement (say who and when). If the workspace lists none, write
+     one line: None listed in conventions.md. -->
+
+| Convention (document, rule) | Applied how |
+|---|---|
+|  |  |
+
 ## Constraints followed
 
 - [ ] Minimal diff
@@ -66,6 +77,8 @@ Baseline: <target branch> @ <merge-base sha>
 - [ ] Existing user/unrelated diff preserved
 - [ ] Every behavior change since the baseline listed and covered by its citation
 - [ ] No reopened decision waiting for its owner
+- [ ] Every "Always read" convention for the repo recorded under Conventions applied (workspace mode)
+- [ ] Every required check in test.md has a result; any unverified one accepted by the user
 - [ ] Verification commands passed or were explicitly N/A
 - [ ] Changed files listed in this ticket record
 - [ ] Known risks and rollback notes recorded

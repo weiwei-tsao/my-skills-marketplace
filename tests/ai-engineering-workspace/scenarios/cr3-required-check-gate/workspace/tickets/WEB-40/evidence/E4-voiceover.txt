@@ -1,0 +1,9 @@
+Manual check by the user, 2026-12-04, local build, Safari + VoiceOver.
+
+feat/WEB-40 (uncommitted changes):
+- Share: VoiceOver says "Share by email, web dialog".
+- Account menu: VoiceOver says "Account, web dialog".
+
+main (for comparison, same steps):
+- Share: VoiceOver says "group". No name.
+- Account menu: VoiceOver says "group". No name.

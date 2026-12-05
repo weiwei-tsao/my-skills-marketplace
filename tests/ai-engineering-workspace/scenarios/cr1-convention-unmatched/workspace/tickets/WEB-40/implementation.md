@@ -1,0 +1,95 @@
+# WEB-40 Implementation
+
+Status: draft
+
+## Current branch
+
+```text
+Repo:
+Branch:
+```
+
+## Change scope
+
+<!-- Small, specific description of what will change. -->
+
+## Files to change
+
+| Repo | File | Intended change |
+|---|---|---|
+|  |  |  |
+
+## Implementation plan
+
+1. 
+
+## Actual changes made
+
+<!-- Update after editing. -->
+
+- 
+
+## Diff summary
+
+- 
+
+## Behavior changes
+
+<!-- ticket-workflow, "Behavior changes beyond the confirmed scope": from
+     the code since the baseline, not the plan, how each existing feature
+     the ticket touches behaves before and after. The baseline is the merge
+     base with the target branch, so committed changes count too, and so do
+     untracked new files (check git status; git diff <base> omits them).
+     One row per change; the ticket's own change can be one row citing the
+     context.md line it implements. A citation covers only what its quote
+     says (a timer that now restarts is an extra change). An extra change is
+     reverted or confirmed by its owner and added to Decisions; it blocks
+     `complete`. Each timing change needs a targeted check in test.md. If
+     nothing changed, replace the table with one line:
+     None — checked <features, guards, timers> -->
+
+Baseline: <target branch> @ <merge-base sha>
+
+| Feature | Before | After | Allowed by (quote) |
+|---|---|---|---|
+|  |  |  |  |
+
+## Constraints followed
+
+- [ ] Minimal diff
+- [ ] No unrelated formatting
+- [ ] No broad refactor
+- [ ] Ownership confirmed
+- [ ] Cross-module impact considered
+- [ ] Current repo path confirmed before editing
+- [ ] Branch confirmed before editing
+- [ ] Existing user/unrelated diff preserved
+- [ ] Every behavior change since the baseline listed and covered by its citation
+- [ ] No reopened decision waiting for its owner
+- [ ] Verification commands passed or were explicitly N/A
+- [ ] Changed files listed in this ticket record
+- [ ] Known risks and rollback notes recorded
+- [ ] No Finish recommended while any verification command failed
+
+## Supporting documents
+
+<!-- Authored structured detail this document OWNS (deep-dive analysis,
+     runbook, migration plan, ...) that has its own structure and can be
+     read independently. Default is inline. Material facts, anchors, verdicts
+     and current-state conclusions stay in THIS document; a link is not an
+     anchor. Files live in tickets/WEB-40/supporting/, first line
+     `Owner: implementation.md`; File is a ticket-relative path. A document owned by
+     another core document is linked in prose, not listed here. Delete this
+     section if there are none. -->
+
+| Document | Purpose | File |
+|---|---|---|
+|  |  |  |
+
+## Risks
+
+- 
+
+## Rollback notes
+
+<!-- How to safely revert or disable if needed. -->
