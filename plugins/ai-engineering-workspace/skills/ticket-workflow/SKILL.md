@@ -526,7 +526,9 @@ before and after: its trigger conditions, guards, timers and order.
 merge base of the branch and the branch it will merge into
 (`git merge-base HEAD <target>`). Compare the working tree against it, so the
 ticket's committed and uncommitted changes are both covered; an empty
-`git diff HEAD` doesn't mean nothing changed. Record the target branch and
+`git diff HEAD` doesn't mean nothing changed. `git diff <base>` doesn't show
+new files that haven't been `git add`ed, so check `git status` for untracked
+files too and count the ticket's among its changes. Record the target branch and
 the base sha under `## Behavior changes`. If the target branch isn't clear,
 ask. Leave the user's own edits that aren't part of the ticket as they are,
 and don't list them as the ticket's changes; if you can't tell whether an

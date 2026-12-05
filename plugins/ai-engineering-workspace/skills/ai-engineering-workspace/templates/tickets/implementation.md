@@ -38,8 +38,9 @@ Branch:
 <!-- ticket-workflow, "Behavior changes beyond the confirmed scope": from
      the code since the baseline, not the plan, how each existing feature
      the ticket touches behaves before and after. The baseline is the merge
-     base with the target branch, so committed changes count too. One row
-     per change; the ticket's own change can be one row citing the
+     base with the target branch, so committed changes count too, and so do
+     untracked new files (check git status; git diff <base> omits them).
+     One row per change; the ticket's own change can be one row citing the
      context.md line it implements. A citation covers only what its quote
      says (a timer that now restarts is an extra change). An extra change is
      reverted or confirmed by its owner and added to Decisions; it blocks

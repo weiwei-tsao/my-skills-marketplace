@@ -70,9 +70,10 @@ Rules:
 Before the gate, do the Implement check in `ticket-workflow`'s "Behavior
 changes beyond the confirmed scope". Compare against the merge base with
 the target branch (`git merge-base HEAD <target>`; ask if the target isn't
-clear), so committed and uncommitted ticket changes both count; record the
-target and base sha under `## Behavior changes` in `implementation.md` (add
-the section if the file predates it). Leave the user's edits that aren't
+clear), so committed and uncommitted ticket changes both count, including
+new files not yet `git add`ed (check `git status`; `git diff <base>` omits
+them); record the target and base sha under `## Behavior changes` in
+`implementation.md` (add the section if the file predates it). Leave the user's edits that aren't
 part of the ticket alone. A citation covers only what its quote says; an
 extra change is reverted, or confirmed by its owner and added to Decisions
 as `(added at Implement, <date>)` with a `timeline.md` row. If a fix here
