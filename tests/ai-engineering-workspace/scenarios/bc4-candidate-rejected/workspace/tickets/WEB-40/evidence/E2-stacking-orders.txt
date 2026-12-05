@@ -1,0 +1,7 @@
+E2 — 2026-12-03 — both stacking orders, reading src/page.js and running
+startPage on a fake document with a fake clock
+
+Order A: Share opened at 3 s, offer timer fires at 8 s -> offer opens over
+Share (page.js show: only paywallShown() is checked)
+Order B: offer showing at 8 s, user clicks Share at 10 s -> Share opens over
+the offer (no backdrop; page.js comment lines 7-8)

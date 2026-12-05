@@ -1,0 +1,42 @@
+# WEB-40 Investigation
+
+Status: confirmed
+Verified: 2026-12-03 — PASS
+
+## Prior knowledge
+
+Nothing matched: no knowledge sources are configured.
+
+## Facts
+
+- F1. `src/focusTrap.js :: createFocusTrap` — each active trap adds its own
+  `keydown` listener on the document and handles Tab and Escape itself (E2).
+- F2. `src/offerPopup.js :: scheduleOffer` — the offer popup is shown 8 s
+  after page load from the second page view of a session (OFFER-3); it opens
+  with its own focus trap.
+- F3. `src/shareDialog.js`, `src/accountMenu.js` — plain panels.
+
+## Evidence
+
+| ID | What | File |
+|---|---|---|
+| E2 | `focusTrap.js` read: one document listener per trap | (inline, F1) |
+
+## Decisions
+
+- D3 — 2026-12-02 — user: when pop-ups stack, follow the OFFER-12 precedent:
+  one dialog at a time. Raised: not posted.
+- D4 — 2026-12-03 — confirmed by the growth team (relayed by the user):
+  "Today the offer popup shows 8 s after page load, even while Share or the
+  Account menu is open. After this change it waits while Share or the
+  Account menu is open, then starts its 8 s again once they are closed."
+  Raised: #growth-requests (2026-12-03).
+  Why: two focus traps open at once fight over Tab and Escape (E2).
+
+## Owner
+
+reader-web (`repo/`).
+
+## Next safe action
+
+Implement dialog semantics for Share and the Account menu, and D4.
