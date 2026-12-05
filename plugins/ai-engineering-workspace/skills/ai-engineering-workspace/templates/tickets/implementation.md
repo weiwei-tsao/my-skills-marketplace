@@ -36,14 +36,18 @@ Branch:
 ## Behavior changes
 
 <!-- ticket-workflow, "Behavior changes beyond the confirmed scope": from
-     the diff, not the plan, how each existing feature the diff touches
-     behaves before and after. One row per change; the ticket's own change
-     can be one row citing the context.md line it implements. A citation
-     covers only what its quote says (a timer that now restarts is an extra
-     change). An extra change is reverted or confirmed by its owner and added
-     to Decisions; it blocks `complete`. Each timing change needs a targeted
-     check in test.md. If nothing changed, replace the table with one line:
+     the code since the baseline, not the plan, how each existing feature
+     the ticket touches behaves before and after. The baseline is the merge
+     base with the target branch, so committed changes count too. One row
+     per change; the ticket's own change can be one row citing the
+     context.md line it implements. A citation covers only what its quote
+     says (a timer that now restarts is an extra change). An extra change is
+     reverted or confirmed by its owner and added to Decisions; it blocks
+     `complete`. Each timing change needs a targeted check in test.md. If
+     nothing changed, replace the table with one line:
      None — checked <features, guards, timers> -->
+
+Baseline: <target branch> @ <merge-base sha>
 
 | Feature | Before | After | Allowed by (quote) |
 |---|---|---|---|
@@ -59,7 +63,8 @@ Branch:
 - [ ] Current repo path confirmed before editing
 - [ ] Branch confirmed before editing
 - [ ] Existing user/unrelated diff preserved
-- [ ] Every behavior change from the diff listed and covered by its citation
+- [ ] Every behavior change since the baseline listed and covered by its citation
+- [ ] No reopened decision waiting for its owner
 - [ ] Verification commands passed or were explicitly N/A
 - [ ] Changed files listed in this ticket record
 - [ ] Known risks and rollback notes recorded

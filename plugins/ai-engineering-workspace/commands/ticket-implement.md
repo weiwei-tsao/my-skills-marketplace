@@ -68,19 +68,24 @@ Rules:
   verifier at this gate; supporting documents don't change that.
 
 Before the gate, do the Implement check in `ticket-workflow`'s "Behavior
-changes beyond the confirmed scope": compare how each existing feature the diff touches behaves before and after,
-and fill `## Behavior changes` in `implementation.md` (add the section if
-the file predates it). A citation covers only what its quote says; an extra
-change is reverted, or confirmed by its owner and added to Decisions as
-`(added at Implement, <date>)` with a `timeline.md` row. If a fix here removed
-a Decisions entry's `Premise:`, put that decision back to its owner. A review
-fix after `complete` comes back through this command: set `Status:` back to
-`draft` and repeat the check.
+changes beyond the confirmed scope". Compare against the merge base with
+the target branch (`git merge-base HEAD <target>`; ask if the target isn't
+clear), so committed and uncommitted ticket changes both count; record the
+target and base sha under `## Behavior changes` in `implementation.md` (add
+the section if the file predates it). Leave the user's edits that aren't
+part of the ticket alone. A citation covers only what its quote says; an
+extra change is reverted, or confirmed by its owner and added to Decisions
+as `(added at Implement, <date>)` with a `timeline.md` row. If a fix here
+removed a decision's recorded reason (its `Premise:`, or an older entry's
+`Why:`), put that decision back to its owner. A review fix after `complete`
+comes back through this command: set `Status:` back to `draft` and repeat
+the check from the same baseline.
 
 Gate: if every verification command that ran passed (or all were `N/A`
-or unset), every change under `## Behavior changes` is covered by what its
-citation says (asking without an answer doesn't count), and each timing
-change has a targeted check, update
+or unset), every change since the baseline under `## Behavior changes` is
+covered by what its citation says (asking without an answer doesn't count),
+each timing change has a targeted check, and no reopened decision is waiting
+for its owner, update
 `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md`'s `Status:` line
 to `complete` (if `implementation.md` predates this field and has no
 `Status:` line at all, add one directly under the H1 title reading

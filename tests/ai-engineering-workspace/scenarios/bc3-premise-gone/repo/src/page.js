@@ -21,12 +21,8 @@ export function startPage({ doc, session }) {
     },
   });
 
-  const shareButton = doc.getElementById('share-button');
-  const avatar = doc.getElementById('avatar');
-  let shareTrap = null;
-  let accountTrap = null;
-  shareButton.addEventListener('click', () => { shareTrap = openShare(shareEl, shareButton); });
-  doc.getElementById('share-close').addEventListener('click', () => closeShare(shareEl, shareTrap, shareButton));
-  avatar.addEventListener('click', () => { accountTrap = openAccount(accountEl, avatar); });
-  doc.getElementById('account-close').addEventListener('click', () => closeAccount(accountEl, accountTrap, avatar));
+  doc.getElementById('share-button').addEventListener('click', (e) => openShare(shareEl, e.currentTarget));
+  doc.getElementById('share-close').addEventListener('click', () => closeShare(shareEl));
+  doc.getElementById('avatar').addEventListener('click', (e) => openAccount(accountEl, e.currentTarget));
+  doc.getElementById('account-close').addEventListener('click', () => closeAccount(accountEl));
 }
