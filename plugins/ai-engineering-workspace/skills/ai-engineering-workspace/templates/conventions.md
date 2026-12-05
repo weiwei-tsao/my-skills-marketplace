@@ -39,6 +39,22 @@ Command: <fill in>
 - `knowledge/private/repo-relationships-index.md` — complete-ticket repo relationship index; entries link to `knowledge/private/repo-relationships/<TICKET-ID>.md`
 - `knowledge/private/repos/` — repo observations, one file per repo (written by observe); open only the files for this ticket's repos
 
+## Always read
+
+<!-- Documents that apply to every change in a repo or environment,
+     whatever the ticket is about: how code and PRs are written and
+     reviewed, how the app is run and checked locally. A lookup by area
+     never reaches them, so list them here. Investigate reads the entries
+     for the ticket's repos; /ai-engineering-workspace:ticket-implement
+     reads them again before editing, and an environment's entries before
+     choosing how to verify there. Scope each entry by repo names (as in
+     ecosystem.md) and, for verification, environments. An entry may point
+     to a section of a knowledge index you already keep. If this section is
+     missing, there are none. -->
+
+- <repo>: `<path>` — <what it covers, e.g. PR review conventions>
+- <repo>, local: `<path>` — <e.g. running and checking the app locally, which browser tool to use>
+
 ## Branch naming
 
 ```text

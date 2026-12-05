@@ -56,5 +56,10 @@ ticket phase and must not edit implementation repositories.
    - for an existing workspace whose `conventions.md` has no "Knowledge
      sources" section: that Investigate can consult cross-ticket knowledge
      once it's added (the upgrade never edits `conventions.md`)
+   - for an existing workspace whose `conventions.md` has no "Always read"
+     section: that documents applying to every change in a repo (PR or
+     review conventions, local verification and its tools) can be listed
+     there, and Implement then reads them before editing and before
+     choosing how to verify (the upgrade never edits `conventions.md`)
    - the next useful command, usually
      `/ai-engineering-workspace:ticket-understand <TICKET-ID>`

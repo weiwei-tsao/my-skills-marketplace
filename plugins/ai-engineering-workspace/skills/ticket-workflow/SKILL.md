@@ -29,7 +29,8 @@ carry `Status: draft` → `confirmed` (a human confirmed the restatement or
 diagnosis); `implementation.md` carries `Status: draft` → `complete`
 (no second human confirmation needed there — the agent sets it once every
 configured verification command passed or was `N/A` and the Implement
-check in "Behavior changes beyond the confirmed scope" is done). Whichever path
+check in "Behavior changes beyond the confirmed scope" is done, and no
+check is `unverified` without the user's acceptance). Whichever path
 reaches a ticket first, a command run later still has a real precondition
 to check instead of guessing.
 
@@ -669,6 +670,39 @@ what is true now.
 Prior knowledge changes where you look first, not the gates: the verifier
 budget, `Status:` rules and evidence burden are unchanged.
 
+## Conventions that apply to every change
+
+Some workspace documents apply to every change in a repo or environment,
+whatever the ticket is about: how code and PRs are written and reviewed, how
+the app is run and checked locally. A lookup by area doesn't reach them, so
+`conventions.md` lists them under "Always read", each entry scoped to the
+repos or environments it covers (repo names as in `ecosystem.md`,
+environments as in `test.md`). If that section is missing, there are none;
+mention once that such documents can be listed there.
+
+- **When.** Investigate's step 1 reads the entries for the ticket's repos and
+  records them under `## Prior knowledge`. Implement reads them again after
+  it confirms the owner repo and before it edits, and reads the entries for
+  an environment before it chooses how, and with what tool, to verify there.
+  Read the documents themselves at that point, not Investigate's record, a
+  handoff or a conversation summary of them.
+- **They are rules, not leads.** Prior knowledge says what the code did;
+  a convention says how to write the change, so it isn't re-checked against
+  the code before it applies. Record each one that applies under
+  `implementation.md`'s `## Conventions applied`: followed, not applicable,
+  or departed from with the user's agreement. A departure is asked, not
+  decided: name the rule and your reason.
+- **A convention and a minimal diff answer different questions.** Minimal
+  diff decides which files and lines the change touches; the conventions
+  decide what a touched file must then follow. "Keep the diff small" is not
+  a reason to skip a convention in a file the change already touches.
+- **Judge a convention by recent practice.** When no recorded convention
+  covers a style question, or one looks out of date, look at recent history:
+  files added and conversion commits over recent months, and review
+  comments. Whole-repo totals are dominated by old code, and a missing lint
+  rule says nothing about what reviewers ask for. Tell the user what you
+  found; don't settle it yourself.
+
 ## Never manufacture failure against live or shared state
 
 Applies wherever this workflow reproduces a bug, tests a trigger
@@ -723,6 +757,22 @@ not manufactured. A check whose failure path has neither been observed nor
 demonstrated this way is not yet strong verification — it's been watched
 nodding along.
 
+**A negative check needs a positive control.** A check that something does
+not happen ("the offer doesn't open while Share is open", "no error is
+logged", "the request isn't sent") passes just as well when that thing
+can't happen at all where the check runs. Before it counts, show in the same
+environment, by the same trigger path and from an equivalent starting state,
+that the thing does happen without the condition (the offer opens at 8 s
+when Share stays closed). This holds for manual and browser checks as much as
+for automated ones; record the control next to the check in `test.md`. If
+the control doesn't fire, the check is `unverified`, not passed: say what
+stopped it and what environment would let it fire. Switching tool or
+environment fixes the tool choice; only an observed control makes the check
+evidence. An `unverified` check of a confirmed requirement or a Decisions
+entry blocks `implementation.md` `complete` until it is verified or the user
+explicitly accepts it as unverified; record who accepted it and when in
+`test.md`, with a `timeline.md` row.
+
 ## Common rationalizations
 
 | Rationalization | Correct response |
@@ -759,6 +809,10 @@ nodding along.
 | "The risk is verified now, so handling it this way is in scope." | Evidence says what happens. Whether to handle it, and how, is the owner's before/after decision. |
 | "It only changes the show condition, so it's a technical detail." | Whether and when a feature shows is the behavior. Unless that change is in the confirmed scope, it is a decision for its owner. |
 | "The behavior changes are the ones in my plan, and they cite the decision." / "`git diff` is empty, so nothing changed." | Compare actual behavior before and after, from the merge base with the target branch: committed changes count too. A citation covers only what its quote says: a timer that now restarts is an extra change. |
+| "Keep the diff minimal, so I won't convert the rest of this file." | Minimal diff decides which files the change touches; the conventions decide what a touched file must follow. Name the convention and ask before departing from it. |
+| "Most of the repo is written the old way, and no lint rule asks for this." | Old code dominates totals, and lint isn't where review conventions live. Read the "Always read" documents and recent history, and tell the user what you found. |
+| "I already know this repo's conventions from Investigate (or the summary)." | Read the "Always read" documents themselves after confirming the owner and before editing, and again before choosing how to verify. |
+| "The offer didn't appear, so the suppression works." | Only if, in the same environment and by the same path, it does appear without the condition. Otherwise the check is `unverified`, and that blocks `complete` until verified or accepted by the user. |
 
 ## Red flags
 
@@ -783,6 +837,8 @@ nodding along.
 - Honoring a dead-end that records no search boundary.
 - Citing a knowledge document (a findings note, a repo-relationship card) as the evidence for a fact, root cause, owner or exclusion.
 - Opening every document a knowledge source covers instead of only the entries that match the ticket.
+- Editing before reading the owner repo's "Always read" documents, or choosing a verification tool before reading the environment's.
+- Counting a negative check ("X doesn't happen while Y") without having seen X happen without Y in the same environment.
 - Posting, commenting on, or messaging a design question yourself (a chat message, a Jira or issue comment). You draft; the user sends.
 - Filing a design choice under Hypotheses and marking it resolved.
 - Writing a design choice into `context.md` — as an answered Open question or an appended update — instead of a Decisions entry.
@@ -811,6 +867,9 @@ nodding along.
   records its baseline and lists every behavior change since that baseline,
   each covered by what its citation says (or `None — checked …`), each
   timing change has a targeted check, no reopened decision is waiting for its
-  owner, and `implementation.md` is marked `complete`.
+  owner, every "Always read" convention for the repo is recorded under
+  `## Conventions applied`, every negative check has an observed positive
+  control or is `unverified` and accepted by the user, and `implementation.md`
+  is marked `complete`.
 - Finish exits only after PR notes, status update, implementation-repo commit
   report, and handoff are present.

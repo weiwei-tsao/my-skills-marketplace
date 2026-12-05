@@ -48,7 +48,11 @@ code.
    knowledge is a lead, not evidence" before any of it supports a claim. No
    matching entry, or no source at all, is a normal result: record it in one
    line and investigate as usual; don't stretch a weak match into a
-   relationship. Standalone mode: skip this step.
+   relationship. Also read, in full and whatever the ticket's area, the
+   "Always read" entries of `conventions.md` that cover this ticket's repos
+   (`ticket-workflow`'s "Conventions that apply to every change"), and list
+   them under `## Prior knowledge`; if the section is missing, say once that
+   such documents can be listed there. Standalone mode: skip this step.
 2. If this is a bug/regression, apply the `structured-bug-fix` skill's
    Phase 2 method (root-cause checklist, then sequential flow trace; fan
    out to parallel agents only when `ecosystem.md` shows genuinely

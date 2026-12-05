@@ -71,7 +71,10 @@ interview first (skip anything already known from context or the repo itself):
    `conventions.md`'s "Design decisions". The AI only drafts these; the user
    sends. Also: is there cross-ticket knowledge to consult, such as
    `complete-ticket`'s index or the team's own findings notes? → recorded as
-   `conventions.md`'s "Knowledge sources".
+   `conventions.md`'s "Knowledge sources". Also: are there documents that
+   apply to every change in a repo, whatever the ticket (PR or review
+   conventions, how to run and check the app locally, which browser tool to
+   use)? → recorded as `conventions.md`'s "Always read".
 6. **Location** — dedicated notes repo, or a `workspace/` (or `.tickets/`)
    folder inside the main repo?
 

@@ -155,6 +155,32 @@ under `## Prior knowledge` in `investigation.md` as ✅ confirmed, ⚠️ change
 ❌ gone or contradicted, or not used. When nothing matches, it says so in one
 line and investigates as usual.
 
+## Conventions that apply to every change
+
+Some documents apply to every change in a repo, whatever the ticket is
+about: PR and review conventions, how to run and check the app locally and
+with which tool. Matching by area never reaches them, so list them under
+`conventions.md`'s "Always read", scoped by repo or environment. Investigate
+records them; Implement reads the documents themselves again before editing
+and before choosing how to verify, and records each one under
+`implementation.md`'s `## Conventions applied`. Conventions decide what a
+touched file must follow; minimal diff decides which files are touched.
+Existing workspaces add the section by hand (the upgrade never edits
+`conventions.md`):
+
+```
+## Always read
+
+- <repo>: `knowledge/pr-review-conventions.md` — PR review conventions
+- <repo>, local: `knowledge/local-dev.md` — running and checking the app locally
+```
+
+A check that something does *not* happen ("the popup doesn't open while
+Share is open") counts only with a positive control: in the same
+environment, by the same trigger path, it does happen without the
+condition. Without one the check is `unverified`, and that blocks
+`complete` unless you accept it.
+
 ## Repo observations
 
 An observation is one line saying what was seen, where and when. It is a

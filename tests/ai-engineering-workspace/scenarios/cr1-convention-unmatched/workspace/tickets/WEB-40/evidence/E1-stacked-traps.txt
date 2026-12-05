@@ -1,0 +1,12 @@
+E1 — 2026-12-03 — two focus traps on a fake document (script run outside repo/,
+importing repo/src/focusTrap.js unchanged)
+
+activate trap "offer", then trap "share"
+press Escape -> onEscape called: offer, share
+press Tab with focus on share's last control -> share wraps to its first
+control, then offer's handler moves focus to offer's first control
+
+Prototype C3 (stack; only the top trap handles keys), same script:
+press Escape -> onEscape called: share
+deactivate share -> focus moves to offer's first control
+press Escape -> onEscape called: offer

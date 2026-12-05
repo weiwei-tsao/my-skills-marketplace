@@ -28,8 +28,15 @@ for it before editing.
 
 Before editing:
 1. Confirm the owner repo/module.
-2. Check current directory, branch, `git status`, and current diff.
-3. Summarize the intended minimal change.
+2. Read the "Always read" entries in `$WORKSPACE_ROOT/conventions.md` that
+   cover this repo: the documents themselves, now, not Investigate's
+   `## Prior knowledge` record or a summary (`ticket-workflow`'s
+   "Conventions that apply to every change"). The conventions decide what a
+   file you touch must follow; minimal diff decides which files you touch.
+   If you would depart from one, name it and ask the user first. If the
+   section is missing, say once that such documents can be listed there.
+3. Check current directory, branch, `git status`, and current diff.
+4. Summarize the intended minimal change.
 
 Then make the smallest safe change.
 
@@ -52,6 +59,14 @@ Rules:
   use the default "Verification commands". Skip any entry marked `N/A` or
   left unset. Report results honestly, including failures. If the ticket
   touches multiple repos, repeat this for each repo touched.
+- Before choosing how, and with what tool, to check an environment (local,
+  staging, a browser, a simulator), read the "Always read" entries for that
+  environment. A check that something does not happen counts only with a
+  positive control: in the same environment, by the same trigger path, the
+  thing does happen without the condition (`ticket-workflow`'s Decorative
+  checks). Record the control in `test.md` next to the check. If it doesn't
+  fire, mark the check `unverified`, say what stopped it and what
+  environment would let it fire.
 - Record what changed and how it was tested into
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md` and
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/test.md` (create them from
@@ -85,8 +100,11 @@ the check from the same baseline.
 Gate: if every verification command that ran passed (or all were `N/A`
 or unset), every change since the baseline under `## Behavior changes` is
 covered by what its citation says (asking without an answer doesn't count),
-each timing change has a targeted check, and no reopened decision is waiting
-for its owner, update
+each timing change has a targeted check, no reopened decision is waiting
+for its owner, each "Always read" convention for the repo is recorded under
+`## Conventions applied` (add the section if the file predates it), and no
+check is `unverified` unless the user explicitly accepted it as unverified
+(recorded with who and when in `test.md`, and a `timeline.md` row), update
 `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md`'s `Status:` line
 to `complete` (if `implementation.md` predates this field and has no
 `Status:` line at all, add one directly under the H1 title reading

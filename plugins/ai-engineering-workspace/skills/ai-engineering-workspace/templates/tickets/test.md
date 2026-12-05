@@ -10,11 +10,17 @@
 
 ## Environment checks
 
-<!-- One row per environment/surface that must be verified. -->
+<!-- One row per environment/surface that must be verified. Tool: what ran
+     the check (read the environment's "Always read" entries in
+     conventions.md before choosing). Control: for a check that something
+     does NOT happen, what you saw happen without the condition, in the same
+     environment and by the same trigger path. A check with no observed
+     control stays unchecked and says `unverified`, why, and what would let
+     it fire; it blocks `complete` unless the user accepts it (who, when). -->
 
-| Environment / surface | URL | Checked | Notes |
-|---|---|---|---|
-|  |  | [ ] |  |
+| Environment / surface | Tool | Check | Control (negative checks) | Checked | Notes |
+|---|---|---|---|---|---|
+|  |  |  |  | [ ] |  |
 
 ## Trigger-scenario coverage
 
