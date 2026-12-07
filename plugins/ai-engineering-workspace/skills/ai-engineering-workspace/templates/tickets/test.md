@@ -27,7 +27,9 @@
      user accepted it as unverified: write "accepted by <who>, <date>" and
      add a timeline.md row. A row whose case the user deferred is marked
      "deferred by <who>, <date>" and no longer blocks; split a row that also
-     covers cases still in scope. A result from anywhere other than the
+     covers cases still in scope. A row for a Decisions entry that was later
+     superseded is marked "superseded by <entry>", kept, and no longer
+     counts; the superseding entry gets its own required row. A result from anywhere other than the
      planned Environment / Tool is a substitute: keep the planned row and note
      the substitute's evidence; it counts only after "substitute agreed by
      <who>, <date>". Optional rows are recorded as they went and don't block;

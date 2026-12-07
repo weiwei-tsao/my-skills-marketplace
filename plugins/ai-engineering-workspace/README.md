@@ -187,7 +187,8 @@ is `unverified`. A known-bad version is built in a scratch copy or a
 temporary worktree, never by discarding changes in the working tree, which
 may hold your uncommitted edits.
 `test.md` marks each check required (it verifies a confirmed requirement or
-a Decisions entry) or optional. A required check that failed always
+a Decisions entry still in force) or optional. A check of a superseded
+decision is kept, marked as superseded, and no longer counts. A required check that failed always
 blocks `complete`. One that is missing or `unverified` blocks unless you
 accept it as unverified, which is recorded. An optional one is recorded as
 it went and doesn't block; if it turns out unable to fail, it counts as no

@@ -72,9 +72,12 @@ Rules:
   check in `test.md`. If none of these can be produced, mark the check
   `unverified` and say what stopped it and what would let it fail.
 - In `test.md`, each check's `For` names the confirmed requirement or
-  Decisions entry it verifies, or says `optional`. Each confirmed
-  requirement and each Decisions entry that sets behavior has at least one
-  required check; add one for any that has none. A further check of
+  Decisions entry it verifies, or says `optional`. Each requirement and
+  each behavior-setting Decisions entry in force (a superseded entry is
+  replaced by the one that supersedes it) has at least one required check;
+  add one for any that has none. A check whose entry was superseded stays in
+  `test.md`, marked "superseded by <entry>"; it no longer counts, and the
+  superseding entry needs its own required check. A further check of
   something already covered may be optional. Don't relabel a planned
   required check optional without the user's agreement.
 - A required check runs where `test.md` planned it. Satisfying it with
@@ -133,8 +136,9 @@ row), and every required check has a result: passed, or
 `unverified` and explicitly accepted as unverified by the user (recorded
 with who and when in `test.md`, and a `timeline.md` row). A required check
 that is missing, not run, failed, or `unverified` without that acceptance
-blocks (a check of a case the user deferred no longer counts; a substitute
-result counts only once the user agreed to it); optional checks are recorded as they went and don't block. If all
+blocks (a check of a case the user deferred, or of a superseded Decisions
+entry, no longer counts; a substitute result counts only once the user
+agreed to it); optional checks are recorded as they went and don't block. If all
 that holds, update
 `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md`'s `Status:` line
 to `complete` (if `implementation.md` predates this field and has no

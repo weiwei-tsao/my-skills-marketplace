@@ -803,6 +803,11 @@ they match. If they differ, stop and report it to the user first.
 **Required checks decide `complete`.** Each requirement and each
 behavior-setting Decisions entry in force (see "Every confirmed requirement is
 implemented" below) needs at least one required check; `test.md` names what each check is for in its `For` column.
+A check of a Decisions entry that was later superseded stays in `test.md`,
+marked "superseded by <entry>", and no longer counts toward `complete`,
+pass or fail; the superseding entry needs its own required check (a reverted
+promo delay is checked as "the promo shows at 8 s again", not as "the promo
+waits").
 A further check of something a required check already covers may be planned
 as optional. Every required check needs a recorded result. A required check
 that is missing, not run, or `unverified` blocks `implementation.md`
