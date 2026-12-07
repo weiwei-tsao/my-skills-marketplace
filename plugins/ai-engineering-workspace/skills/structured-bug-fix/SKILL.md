@@ -166,6 +166,14 @@ not just the most obvious one. No unrelated refactors.
 Run the repo's checks (typecheck, lint, tests); report results honestly.
 Update `implementation.md`, `test.md`, `pr.md` in workspace mode, and leave
 a handoff (use the `handoff` skill). Never leave a session without one.
+In workspace mode, write the handoff's verification by environment as
+`/ai-engineering-workspace:ticket-finish` step 3 describes, also when this
+skill is used without the ticket commands: passed, failed and pending
+checks with expected and observed results and evidence; pending rows for
+the environments the fix reaches after merge, where the requirement applies
+and the check is allowed; for an environment where the bug was reproduced
+(production included), rerunning those reproduction steps and expecting the
+bug not to occur, citing the original reproduction as the before.
 
 ## Common rationalizations
 

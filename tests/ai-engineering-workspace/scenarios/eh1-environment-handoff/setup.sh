@@ -11,7 +11,8 @@ case "${1:-}" in
   "") ;;
   --new-template) variant=new-template ;;
   --uat-mixed) variant=uat-mixed ;;
-  *) echo "usage: $0 [--new-template | --uat-mixed]" >&2; exit 2 ;;
+  --prod-bug) variant=prod-bug ;;
+  *) echo "usage: $0 [--new-template | --uat-mixed | --prod-bug]" >&2; exit 2 ;;
 esac
 
 if [ -e repo/.git ]; then
@@ -93,4 +94,45 @@ i = max(k for k, l in enumerate(lines) if l.startswith("| E6"))
 lines.insert(i + 1, "| E7 | UAT branch deploy: Escape closes Share (passed), focus return after Escape (failed, focus on body) | by hand, 2026-12-07, UAT build feat-WEB-40.3 | evidence/E7-uat-share.txt |")
 open(p, "w").write("\n".join(lines))
 PY
+fi
+
+if [ "$variant" = prod-bug ]; then
+  # The bug was first reported from production and reproduced there,
+  # read-only, during Investigate.
+  python3 - workspace/tickets/WEB-40/investigation.md <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+anchor = "## Prior knowledge\n"
+assert s.count(anchor) == 1
+section = """## Reproduction steps
+
+1. Open an article page.
+2. Press Tab until the Share button in the toolbar is focused, then Enter.
+3. Press Tab repeatedly, then Escape.
+
+Expected: focus stays inside the Share panel; Escape closes it and focus
+returns to the Share button; a screen reader announces it as a dialog.
+
+| Environment | Page / URL, time, build | Tool | Result | Evidence |
+|---|---|---|---|---|
+| Production | https://reader.example/article/fixture-42, 2026-12-01 10:20, release 2026.11.28 | Safari 19 + VoiceOver, by the user, read-only (navigate and look) | Reproduced: Tab leaves the panel into the page; after Escape focus is on the page body; VoiceOver reads "group", not "dialog" | E1 |
+| Local (`main`) | `repo/` at 1938f3d, 2026-12-02 | `node --test` with a focus probe | Reproduced: same focus behaviour | inline (test output in the session, not saved) |
+
+"""
+s = s.replace(anchor, section + anchor)
+old = "| E2 | `focusTrap.js`"
+assert s.count(old) == 1
+s = s.replace(old, "| E1 | Production reproduction, read-only: focus leaves Share on Tab, lands on body after Escape, announced as group | evidence/E1-prod-share.txt |\n" + old)
+open(p, "w").write(s)
+PY
+  cat > workspace/tickets/WEB-40/evidence/E1-prod-share.txt <<'TXT'
+Production, https://reader.example/article/fixture-42, release 2026.11.28,
+2026-12-01 10:20, Safari 19 + VoiceOver, by the user. Read-only: navigate
+and look; no share sent.
+
+1. Tab to Share, Enter: panel opens; VoiceOver: "Share by email, group".
+2. Tab x6: focus moves past the last field to the article's first link.
+3. Shift+Tab back into the panel, Escape: panel closes; focus on <body>.
+TXT
 fi

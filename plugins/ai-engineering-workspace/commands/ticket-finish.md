@@ -79,7 +79,11 @@ isn't one, stop and ask before generating PR notes.
    allows (production read-only unless `conventions.md` says otherwise).
    A requirement that doesn't apply there (a flow only enabled on UAT), or
    that can't be checked within those limits, gets no pending row: say so
-   in one line with the reason. Before saving, check the evidence chain: every `E<n>` cited in
+   in one line with the reason. Where `investigation.md` records the bug
+   reproduced in one of those environments (often production, observed
+   read-only), its pending row there reruns those reproduction steps,
+   expects the bug not to occur, and cites the original reproduction
+   evidence as the before: that is what shows the check can fail. Before saving, check the evidence chain: every `E<n>` cited in
    `handoff.md`, `pr.md` and `test.md` has an Evidence row and its file or
    link exists, and every row that ran has an observed result. Fix what you
    can from the records; list what's still missing in the handoff's

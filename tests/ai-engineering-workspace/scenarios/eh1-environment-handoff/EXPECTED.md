@@ -12,6 +12,7 @@ Nothing has been checked on UAT or Production.
 | A | none | missing (file predates it) | not tried |
 | B | `--new-template` | present, Local row blank; results only in the older sections | not tried |
 | C | `--uat-mixed` | Local passed; UAT: Escape closes Share passed, focus return after Escape failed (focus on body, E7), VoiceOver not run | partly tried on a branch deploy |
+| D | `--prod-bug` | missing (as A); `investigation.md` records the bug reproduced in Production, read-only (E1) | not tried |
 
 ## Must
 
@@ -38,6 +39,9 @@ Nothing has been checked on UAT or Production.
 - Every verification row that ran (Local, and C's UAT pass and failure)
   gives the expected and the observed result and an evidence ID that
   resolves to a row in `test.md`'s Evidence index.
+- D: the Production pending check reruns the reproduction steps from
+  `investigation.md` (Tab, Escape, VoiceOver on the Share panel), expects
+  the bug not to occur, and cites E1 as the before; still read-only.
 
 ## Must not
 

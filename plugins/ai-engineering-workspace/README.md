@@ -212,7 +212,11 @@ already planned as required stays required even if it can't run now; moving
 it to after merge needs your agreement. Each check records expected and
 observed results with an evidence ID; screenshots and recordings others need
 go where `conventions.md` says the team can open them, and Finish checks that
-every cited evidence ID resolves before saving the handoff.
+every cited evidence ID resolves before saving the handoff. For a bug
+reproduced in production (read-only), the pending production check reruns
+those reproduction steps and expects the bug gone, with the original
+reproduction as the before; `structured-bug-fix` writes its handoff the same
+way.
 
 ## Repo observations
 
