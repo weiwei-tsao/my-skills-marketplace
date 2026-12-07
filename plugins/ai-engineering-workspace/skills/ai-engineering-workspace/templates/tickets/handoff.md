@@ -41,15 +41,16 @@ PR:
 
 ## Verification by environment
 
-<!-- From test.md's recorded checks: per environment, what passed and what
-     failed (actual result, evidence link), and every pending check with its
-     steps and expected result, written as user actions so it can be run by
-     hand or with any tool. A failed check stays listed until it's fixed
-     through ticket-implement. -->
+<!-- Same rows as test.md's "Verification by environment", built from its
+     recorded checks: every passed, failed and pending check, each with
+     steps as user actions and Expected, and for one that ran, Observed and
+     Evidence (ID plus file or team link). Someone else must be able to run
+     a pending check by hand or with any tool from this table alone. A
+     failed check stays listed until it's fixed through ticket-implement. -->
 
-| Environment | Passed (evidence) | Failed (actual result, evidence) | Pending: steps and expected result |
-|---|---|---|---|
-|  |  |  |  |
+| Environment (URL, build, time, tool) | Check: steps as user actions | Expected | Observed | Status | Evidence |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
 
 ## Next steps
 

@@ -164,6 +164,10 @@ Channel: <where, or none>
 
 - Validate on <staging/UAT env> before production.
 - Record acceptance (who, when) as a `timeline.md` row and in `test.md`.
+- Evidence the team can open: <team drive folder, ticket attachments, or
+  "evidence/ only">. Screenshots, recordings and traces of staging/UAT or
+  production checks go there; redact <tokens, cookies, auth headers,
+  customer data> first.
 - If a deploy carries other people's accepted work, mention only what is
   relevant; don't claim ownership of their work.
 

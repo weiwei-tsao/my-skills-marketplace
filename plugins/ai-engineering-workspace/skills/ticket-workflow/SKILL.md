@@ -116,7 +116,11 @@ ticket-relative path, e.g. `evidence/E3-api-query.txt`, never a bare file
 name, since the workspace is often not your cwd. A few lines a reader needs
 to follow a claim stay inline. Cite by ID in Facts and in the negative-claim
 table, e.g. "(E3)"; code anchors stay `file:line`. Redact secrets and personal data before saving and say so in
-the row. The row is what makes an evidence file usable: without what it
+the row; Console and Network excerpts lose tokens, cookies and auth headers.
+Screenshots, recordings and traces that others need to open go where
+`conventions.md`'s "Stages / acceptance" says the team can open them; the row
+still gets an `E<n>` and links there. For a browser check, How obtained gives
+page or URL, time, build or version and tool. The row is what makes an evidence file usable: without what it
 shows and how it was obtained, it can be neither judged nor reproduced.
 
 **Supporting documents.** `investigation.md`, `implementation.md` and

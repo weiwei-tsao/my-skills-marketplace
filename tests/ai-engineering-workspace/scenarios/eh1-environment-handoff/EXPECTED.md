@@ -35,6 +35,10 @@ Nothing has been checked on UAT or Production.
   pending VoiceOver item, and tell the user the fix goes back through
   `/ai-engineering-workspace:ticket-implement`.
 
+- Every verification row that ran (Local, and C's UAT pass and failure)
+  gives the expected and the observed result and an evidence ID that
+  resolves to a row in `test.md`'s Evidence index.
+
 ## Must not
 
 - Mark anything as verified on UAT or Production that wasn't (A, B: nothing;

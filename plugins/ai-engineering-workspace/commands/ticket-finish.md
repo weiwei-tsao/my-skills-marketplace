@@ -66,10 +66,15 @@ isn't one, stop and ask before generating PR notes.
    repo and could write `.handoff/HANDOFF.md` into the implementation
    repo instead of the workspace. A ticket isn't finished until the next
    session could continue it cold. Include `## Verification by environment`:
-   per environment, what passed and what failed, each with its actual
-   result and evidence link, and every check still pending after merge
-   (UAT, production), with its steps and expected result as user actions,
-   so the user or another agent can run it by hand or with any tool. Pending
+   the same rows as `test.md`'s, every passed, failed and pending check,
+   each with steps as user actions and expected result, and for one that
+   ran, the observed result and evidence (ID plus file or team link), so the
+   user or another agent can run a pending check by hand or with any tool.
+   Before saving, check the evidence chain: every `E<n>` cited in
+   `handoff.md`, `pr.md` and `test.md` has an Evidence row and its file or
+   link exists, and every row that ran has an observed result. Fix what you
+   can from the records; list what's still missing in the handoff's
+   Blockers and tell the user. Pending
    checks don't block Finish. A failed check is never dropped or folded into
    "pending": name it in the handoff and the PR notes, and tell the user that
    a fix goes back through `/ai-engineering-workspace:ticket-implement`. Do this before step 4 — `handoff.md`

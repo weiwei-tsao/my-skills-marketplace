@@ -209,7 +209,10 @@ actions. Finish carries it into the handoff and PR notes, together with what
 passed and what failed in each environment. It doesn't block `complete`, and a
 local result is never reported as one of those environments' results. A check
 already planned as required stays required even if it can't run now; moving
-it to after merge needs your agreement.
+it to after merge needs your agreement. Each check records expected and
+observed results with an evidence ID; screenshots and recordings others need
+go where `conventions.md` says the team can open them, and Finish checks that
+every cited evidence ID resolves before saving the handoff.
 
 ## Repo observations
 
