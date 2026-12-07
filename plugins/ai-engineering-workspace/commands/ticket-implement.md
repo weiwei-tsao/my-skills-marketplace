@@ -145,8 +145,13 @@ which check turned out to be decorative, and record it in `test.md`; it
 counts as no evidence. If it is a verification command or a required check,
 treat it as a blocking verification failure like any other and do not mark
 `Status: complete`. If it is an optional check, it doesn't block.
-Run negative controls on isolated/disposable test data. Do not leave
-deliberately corrupted fixtures or other negative-control state in the
-working tree when `Status:` is marked `complete` — how to isolate the
-test data (a scratch copy, a temp worktree, a generated fixture) is up to
-the repo's own test conventions.
+Run negative controls on isolated/disposable test data, outside the
+working tree: a scratch copy, a temporary worktree (`git worktree add`),
+or a generated fixture, as the repo's test conventions prefer; delete it
+afterwards. The working tree may hold the user's uncommitted edits: never
+set up or undo a control there with `git checkout -- <path>`, `git
+restore`, `git reset --hard`, `git clean` or `git stash`. Note `git
+status` and the working-tree diff before and after the control and record
+that they match in `test.md`; if they differ, stop and report it to the user. Do
+not leave deliberately corrupted fixtures or other negative-control state
+in the working tree when `Status:` is marked `complete`.
