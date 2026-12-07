@@ -14,6 +14,7 @@ fix(<TICKET-ID>): short description
 
 ## Test
 - Verified locally: 
+- Failed on <environment>: <check> — <actual result> (<evidence>)
 - Pending on <environment>: 
 
 ## Notes

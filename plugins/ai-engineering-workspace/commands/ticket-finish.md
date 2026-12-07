@@ -26,10 +26,14 @@ isn't one, stop and ask before generating PR notes.
 
 1. Generate PR title, PR description, test notes, and a short status
    update (follow `$WORKSPACE_ROOT/conventions.md`'s style, or repo
-   precedent if unset). The test notes say per environment what was
-   verified and what is still pending (from `test.md`'s "Verification by
-   environment", or from its checks if the file predates that section);
-   never describe a local result as a staging, UAT or production result. Save into
+   precedent if unset). The test notes say per environment what
+   passed, what failed (with the actual result and evidence link) and what
+   is still pending. Build this from `test.md`'s recorded checks (Local
+   checks, Environment checks, Acceptance, Evidence), not only from its
+   "Verification by environment" section: if that section is missing,
+   empty, or doesn't list a recorded check, fill it in from those records
+   first. Never describe a local result as a staging, UAT or production
+   result. Save into
    `$WORKSPACE_ROOT/tickets/$ARGUMENTS/pr.md` (create it from
    `$WORKSPACE_ROOT/tickets/_template/pr.md` if it doesn't exist yet,
    replacing `<TICKET-ID>` with $ARGUMENTS). Append the status update as a
@@ -62,11 +66,13 @@ isn't one, stop and ask before generating PR notes.
    repo and could write `.handoff/HANDOFF.md` into the implementation
    repo instead of the workspace. A ticket isn't finished until the next
    session could continue it cold. Include `## Verification by environment`:
-   what each environment verified, with evidence links, and every check
-   still pending in an environment reached after Implement (UAT,
-   production), with its steps and expected result as user actions, so the
-   user or another agent can run it by hand or with any tool. Pending checks
-   there don't block Finish. Do this before step 4 — `handoff.md`
+   per environment, what passed and what failed, each with its actual
+   result and evidence link, and every check still pending after merge
+   (UAT, production), with its steps and expected result as user actions,
+   so the user or another agent can run it by hand or with any tool. Pending
+   checks don't block Finish. A failed check is never dropped or folded into
+   "pending": name it in the handoff and the PR notes, and tell the user that
+   a fix goes back through `/ai-engineering-workspace:ticket-implement`. Do this before step 4 — `handoff.md`
    must exist before the notes repo is committed, or step 4 will commit
    every workflow artifact except it.
 4. Ticket workspace / notes files (`context.md`, `investigation.md`,

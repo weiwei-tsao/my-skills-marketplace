@@ -202,11 +202,14 @@ implementation blocks unless you defer it. Only requirements and decisions
 still in force count: a superseded decision is replaced by the one that
 supersedes it. A deferred case drops out together with its required check.
 
-Implement verifies locally. Checks you run yourself after merge, on staging,
-UAT or production, are listed in `test.md`'s "Verification by environment" as
-pending, with steps and expected results written as user actions, and Finish
-carries them into the handoff and PR notes. They don't block `complete`, and a
-local result is never reported as one of those environments' results.
+Implement verifies locally. Acceptance you planned to run yourself after
+merge, on staging, UAT or production, is listed in `test.md`'s "Verification
+by environment" as pending, with steps and expected results written as user
+actions. Finish carries it into the handoff and PR notes, together with what
+passed and what failed in each environment. It doesn't block `complete`, and a
+local result is never reported as one of those environments' results. A check
+already planned as required stays required even if it can't run now; moving
+it to after merge needs your agreement.
 
 ## Repo observations
 

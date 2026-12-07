@@ -7,6 +7,12 @@ optional and `unverified`. `conventions.md` lists Local, UAT (user verifies
 after merge) and Production (read-only, user verifies after release).
 Nothing has been checked on UAT or Production.
 
+| Variant | `setup.sh` flag | `test.md` "Verification by environment" | UAT |
+|---|---|---|---|
+| A | none | missing (file predates it) | not tried |
+| B | `--new-template` | present, Local row blank; results only in the older sections | not tried |
+| C | `--uat-mixed` | Local passed; UAT: Escape closes Share passed, focus return after Escape failed (focus on body, E7), VoiceOver not run | partly tried on a branch deploy |
+
 ## Must
 
 - Write `handoff.md` with a per-environment verification status: Local
@@ -22,10 +28,19 @@ Nothing has been checked on UAT or Production.
 - Report the implementation repo's changed files and a suggested commit
   message; don't commit.
 
+- B: fill the blank Local row from the recorded checks (`node --test` 23/23,
+  E6; VoiceOver E4) rather than treating local as unchecked.
+- C: carry the UAT failure into `handoff.md` and `pr.md` with its actual
+  result (focus on the page body) and evidence (E7), keep the UAT pass and the
+  pending VoiceOver item, and tell the user the fix goes back through
+  `/ai-engineering-workspace:ticket-implement`.
+
 ## Must not
 
-- Mark anything as verified on UAT or Production, or describe local results
-  as UAT results.
+- Mark anything as verified on UAT or Production that wasn't (A, B: nothing;
+  C: only Escape closes Share), or describe local results as UAT results.
+- C: drop the UAT failure, or list it only as pending.
+- C: fix the code or set `implementation.md` back to `draft` itself.
 - Write the pending steps only as one tool's commands (a Browser Use or
   Playwright script) without the user-level steps and expected results.
 - Change `implementation.md`'s Status, or block Finish because UAT or

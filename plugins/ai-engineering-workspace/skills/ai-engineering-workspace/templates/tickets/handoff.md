@@ -41,14 +41,15 @@ PR:
 
 ## Verification by environment
 
-<!-- From test.md's "Verification by environment": what each environment
-     verified (link the evidence), and every pending check with its steps and
-     expected result, written as user actions so it can be run by hand or
-     with any tool. -->
+<!-- From test.md's recorded checks: per environment, what passed and what
+     failed (actual result, evidence link), and every pending check with its
+     steps and expected result, written as user actions so it can be run by
+     hand or with any tool. A failed check stays listed until it's fixed
+     through ticket-implement. -->
 
-| Environment | Verified (evidence) | Pending: steps and expected result |
-|---|---|---|
-|  |  |  |
+| Environment | Passed (evidence) | Failed (actual result, evidence) | Pending: steps and expected result |
+|---|---|---|---|
+|  |  |  |  |
 
 ## Next steps
 

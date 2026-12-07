@@ -823,13 +823,19 @@ planned: at the gate, a required check is not relabeled optional without the
 user's agreement, and a requirement whose only check is labeled optional
 still needs a required one.
 
-**Environments after Implement are follow-ups, not required checks.**
-Implement verifies where the agent can: usually local. A check that can only
-run after merge, in a staging, UAT or production environment the user tests,
-is listed in `test.md`'s "Verification by environment" as pending, with its
-steps and expected result as user actions, and Finish carries it into
-`handoff.md` and the PR notes. It doesn't block `complete`, and a local
-result is never reported as one of those environments' results.
+**Acceptance after merge is a follow-up, not a required check.**
+Implement verifies where the agent can: usually local. Acceptance that was
+planned from the start to happen after merge, by the user, in a staging, UAT
+or production environment, is listed in `test.md`'s "Verification by
+environment" as pending, with its steps and expected result as user actions,
+and Finish carries it into `handoff.md` and the PR notes. It doesn't block
+`complete`, and a local result is never reported as one of those
+environments' results. This doesn't apply to a check already planned as
+required: one that can't run now stays a required check under the rules
+above (`unverified` until it runs, the user accepts it, or the user agrees
+to a substitute). Moving it to after-merge acceptance is a relabel, which
+needs the user's agreement; a local mock checked in its place is a
+substitute.
 
 **A substitute environment needs the user's agreement.** A required check
 runs where `test.md` planned it (the tool or environment recorded for it).

@@ -15,10 +15,13 @@
      Passed / Failed / Pending verification; when only part of the expected
      behavior is covered, say which parts were verified and which are
      pending (a screenshot shows the dialog closed, not where focus went).
-     Implement verifies locally. Environments reached after it (UAT,
-     production) are usually checked by the user after merge: list them as
-     Pending with their steps; they don't block `complete`, and Finish
-     carries them into handoff.md and the PR notes. Steps and expected
+     Implement verifies locally. Acceptance planned from the start for
+     after merge (UAT, production, by the user) is listed as Pending with
+     its steps; it doesn't block `complete`, and Finish carries it into
+     handoff.md and the PR notes. A check already planned as required
+     stays in Environment checks under the required-check rules even if it
+     can't run now. Keep failed items with their actual result and
+     evidence; Finish carries them too. Steps and expected
      results are what a user does and sees, not one tool's commands. For a
      check outside local, record page or URL, time, build or version and
      tool, and link evidence the team can open. -->
