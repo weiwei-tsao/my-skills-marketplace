@@ -191,7 +191,12 @@ a Decisions entry) or optional. A required check that failed always
 blocks `complete`. One that is missing or `unverified` blocks unless you
 accept it as unverified, which is recorded. An optional one is recorded as
 it went and doesn't block; if it turns out unable to fail, it counts as no
-evidence.
+evidence. A required check passed in a substitute environment (a modified
+copy of the tool, another environment) counts only once you agree to the
+substitute. Before `complete`, `implementation.md`'s `## Requirements
+implemented` gives, for each case of each confirmed requirement and decision,
+where the current code does it and its required check; a case with no
+implementation blocks unless you defer it.
 
 ## Repo observations
 

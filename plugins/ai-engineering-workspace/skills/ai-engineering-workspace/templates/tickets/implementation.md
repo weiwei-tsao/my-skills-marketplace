@@ -54,6 +54,20 @@ Baseline: <target branch> @ <merge-base sha>
 |---|---|---|---|
 |  |  |  |  |
 
+## Requirements implemented
+
+<!-- ticket-workflow, "Every confirmed requirement is implemented": one row
+     per case of each context.md Expected behavior and each Decisions entry
+     that sets behavior (each panel, order or path it names). Where: file:line
+     in the current code, read now. Check: the required check in test.md.
+     A case with no implementation is `missing` and blocks `complete` unless
+     the user defers it (who, when, plus a timeline.md row). If the file
+     predates this section, add it at the gate. -->
+
+| Requirement or decision (case) | Where (file:line) | Required check (test.md) |
+|---|---|---|
+|  |  |  |
+
 ## Conventions applied
 
 <!-- One row per "Always read" convention (conventions.md) for this repo,
@@ -78,7 +92,8 @@ Baseline: <target branch> @ <merge-base sha>
 - [ ] Every behavior change since the baseline listed and covered by its citation
 - [ ] No reopened decision waiting for its owner
 - [ ] Every "Always read" convention for the repo recorded under Conventions applied (workspace mode)
-- [ ] Every required check in test.md has a result; any unverified one accepted by the user
+- [ ] Every case of every requirement and behavior-setting decision has a file:line under Requirements implemented, or was deferred by the user
+- [ ] Every required check in test.md has a result; any unverified one or substitute environment accepted by the user
 - [ ] Verification commands passed or were explicitly N/A
 - [ ] Changed files listed in this ticket record
 - [ ] Known risks and rollback notes recorded

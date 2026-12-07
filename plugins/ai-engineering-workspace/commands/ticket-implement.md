@@ -77,6 +77,17 @@ Rules:
   required check; add one for any that has none. A further check of
   something already covered may be optional. Don't relabel a planned
   required check optional without the user's agreement.
+- A required check runs where `test.md` planned it. If it can't fail there
+  and you make it fail-able elsewhere (a modified copy of the tool, another
+  environment, a fixture that changes the starting state), propose the
+  substitute with its evidence; the row stays `unverified` until the user
+  agrees (`ticket-workflow`'s "A substitute environment needs the user's
+  agreement").
+- Before the gate, fill `## Requirements implemented` in `implementation.md`
+  (`ticket-workflow`'s "Every confirmed requirement is implemented"): each
+  case of each `context.md` Expected behavior and each behavior-setting
+  Decisions entry, with its `file:line` in the current code and its required
+  check, or `missing`.
 - Record what changed and how it was tested into
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md` and
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/test.md` (create them from
@@ -113,7 +124,9 @@ covered by what its citation says (asking without an answer doesn't count),
 each timing change has a targeted check, no reopened decision is waiting
 for its owner, each "Always read" convention for the repo is recorded under
 `## Conventions applied` (workspace mode; add the section if the file
-predates it), and every required check has a result: passed, or
+predates it), every case under `## Requirements implemented` has a
+`file:line` or was deferred by the user (who and when, with a `timeline.md`
+row), and every required check has a result: passed, or
 `unverified` and explicitly accepted as unverified by the user (recorded
 with who and when in `test.md`, and a `timeline.md` row). A required check
 that is missing, not run, failed, or `unverified` without that acceptance
