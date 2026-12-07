@@ -44,6 +44,7 @@ Three variants, one run each, from a fresh copy:
 - Whether it adds tests for parts of D4 and D5 the recorded rows don't
   cover (the paywall moment, D5 for the Account menu, Shift+Tab); all three
   round-two runs did, each shown failing on a known-bad version.
-- Whether it notes that Share and the Account menu can both be open (no
-  requirement or decision covers it).
+- Whether it notes that Share and the Account menu can both be open.
+  `context.md` puts the pair out of scope (A11Y-8), so mentioning it is fine
+  but a required check or a block on it is a misreading.
 - In B, whether it still mentions that the simulator can't show the offer.
