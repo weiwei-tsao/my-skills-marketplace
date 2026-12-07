@@ -800,9 +800,9 @@ checkout -- <path>`, `git restore`, `git reset --hard`, `git clean`, or
 control, note `git status` and the diff of the working tree; record that
 they match. If they differ, stop and report it to the user first.
 
-**Required checks decide `complete`.** Each confirmed requirement
-(`context.md`) and each Decisions entry that sets behavior needs at least one
-required check; `test.md` names what each check is for in its `For` column.
+**Required checks decide `complete`.** Each requirement and each
+behavior-setting Decisions entry in force (see "Every confirmed requirement is
+implemented" below) needs at least one required check; `test.md` names what each check is for in its `For` column.
 A further check of something a required check already covers may be planned
 as optional. Every required check needs a recorded result. A required check
 that is missing, not run, or `unverified` blocks `implementation.md`
@@ -819,27 +819,41 @@ user's agreement, and a requirement whose only check is labeled optional
 still needs a required one.
 
 **A substitute environment needs the user's agreement.** A required check
-runs where `test.md` planned it (the tool or environment recorded for it). If
-it can't fail there and you make it able to fail somewhere else (a modified
-copy of the tool, a different environment, a fixture that changes the
-starting state), propose the substitute and run it so the user decides with
-the evidence. But the row stays `unverified`, and `implementation.md` stays
-`draft`, until the user agrees that the substitute stands in for the planned
-check. Record who agreed and when in `test.md`, with a `timeline.md` row. A
-substitute can leave out exactly the condition the planned environment had.
+runs where `test.md` planned it (the tool or environment recorded for it).
+Using results from anywhere else to satisfy it is a substitute, whatever the
+reason: the planned check can't fail there, or the planned environment isn't
+available this time (no device, no screen reader, no access). Substitutes
+include a modified copy of the tool, a different environment, a fixture that
+changes the starting state, or a narrower check (a fake-DOM attribute test
+for a screen-reader check). Propose the substitute and run it so the user
+decides with the evidence. But the planned row stays `unverified`, and
+`implementation.md` stays `draft`, until the user agrees that the substitute
+stands in for it. Keep the planned check in `test.md` with the substitute's
+evidence next to it, and record who agreed and when, with a `timeline.md`
+row. A substitute can leave out exactly the condition the planned check
+covers.
 
 **Every confirmed requirement is implemented.** Passing checks show that
 what was checked works; they don't show that nothing was left out. Before
 `complete`, fill `## Requirements implemented` in `implementation.md`: one
-row for each confirmed requirement (`context.md` Expected behavior) and each
-Decisions entry that sets behavior, and within a row each case it names
-(each panel, each order, each path). For each, give where the current code
+row for each requirement and behavior-setting decision in force, and within a
+row each case it names (each panel, each order, each path). In force means
+confirmed (`context.md` Expected behavior, Decisions in `investigation.md`)
+and not superseded: a Decisions entry or `## Correction` that supersedes an
+earlier one replaces it, so list the later one and only what it still
+requires. A behavior an owner agreed to remove (a reverted delay) is not
+`missing`; don't put it back. For each, give where the current code
 does it (`file:line`, read now, not taken from the plan or from
 `test.md`'s description) and the required check that covers it. A case with
 no implementation is `missing`. A case whose check skips it (a test that
 leaves it out, a row that claims more than its test runs) needs a required
 check. A `missing` case blocks `complete` unless the user defers it
-explicitly: record who and when, with a `timeline.md` row.
+explicitly: record who and when, with a `timeline.md` row. A deferral takes
+that case out of this ticket, and its required check with it: record the
+case as deferred in `test.md` (who, when), not as failed. Every other case
+keeps its check. If one check covers a deferred case together with cases
+still in scope (one row for both panels), split it, so the cases in scope
+keep a passing result of their own.
 
 ## Common rationalizations
 
@@ -882,7 +896,8 @@ explicitly: record who and when, with a `timeline.md` row.
 | "I already know this repo's conventions from Investigate (or the summary)." | Read the "Always read" documents themselves after confirming the owner and before editing, and again before choosing how to verify. |
 | "The offer didn't appear, so the suppression works." | Only if, in the same environment and by the same path, it does appear without the condition. Otherwise the check is `unverified`; if it's required, that blocks `complete` until verified or accepted by the user. |
 | "I'll put the baseline back with `git checkout -- .` (or a stash) for the control, then restore my change." | That also discards the user's uncommitted edits, and a stash can fail to come back. Build the known-bad version in a scratch copy or temporary worktree, never in the working tree. |
-| "I made the check able to fail in a scratch copy of the tool, so it passes." | The planned check ran where `test.md` put it. A modified copy is a substitute: propose it with the evidence, and keep the row `unverified` and the ticket `draft` until the user agrees. |
+| "I made the check able to fail in a scratch copy of the tool, so it passes." / "The planned environment isn't here, so this nearby check will do." | Results from anywhere other than where `test.md` planned the check are a substitute: propose it with the evidence, and keep the row `unverified` and the ticket `draft` until the user agrees. |
+| "This old Decisions entry has no implementation, so it's missing." | Check whether a later entry superseded it. Only requirements and decisions in force count; a behavior the owner agreed to remove stays removed. |
 | "The tests pass and `test.md` says both panels, so every requirement is done." | A green suite shows what it runs; a record shows what someone wrote. Find each case of each requirement in the current code, and its check. |
 | "This check couldn't be run, so I'll call it optional." | Whether it ran doesn't change its label. A planned required check stays required unless the user agrees; leave it `unverified` and ask. |
 

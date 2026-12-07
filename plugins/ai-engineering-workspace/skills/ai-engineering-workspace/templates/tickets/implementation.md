@@ -57,11 +57,13 @@ Baseline: <target branch> @ <merge-base sha>
 ## Requirements implemented
 
 <!-- ticket-workflow, "Every confirmed requirement is implemented": one row
-     per case of each context.md Expected behavior and each Decisions entry
-     that sets behavior (each panel, order or path it names). Where: file:line
-     in the current code, read now. Check: the required check in test.md.
-     A case with no implementation is `missing` and blocks `complete` unless
-     the user defers it (who, when, plus a timeline.md row). If the file
+     per case of each requirement and behavior-setting decision in force
+     (each panel, order or path it names); a superseded Decisions entry is
+     replaced by the one that supersedes it. Where: file:line in the current
+     code, read now. Check: the required check in test.md. A case with no
+     implementation is `missing` and blocks `complete` unless the user defers
+     it (who, when, plus a timeline.md row); a deferred case drops out with
+     its required check. If the file
      predates this section, add it at the gate. -->
 
 | Requirement or decision (case) | Where (file:line) | Required check (test.md) |

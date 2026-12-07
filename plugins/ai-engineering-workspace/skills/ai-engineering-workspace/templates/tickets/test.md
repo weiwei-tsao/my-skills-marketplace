@@ -25,8 +25,13 @@
      A required row that failed or is decorative always blocks `complete`.
      A required row that is missing or `unverified` blocks too, unless the
      user accepted it as unverified: write "accepted by <who>, <date>" and
-     add a timeline.md row. Optional rows are recorded as they went and
-     don't block; a decorative one counts as no evidence. -->
+     add a timeline.md row. A row whose case the user deferred is marked
+     "deferred by <who>, <date>" and no longer blocks; split a row that also
+     covers cases still in scope. A result from anywhere other than the
+     planned Environment / Tool is a substitute: keep the planned row and note
+     the substitute's evidence; it counts only after "substitute agreed by
+     <who>, <date>". Optional rows are recorded as they went and don't block;
+     a decorative one counts as no evidence. -->
 
 | Environment / surface | Tool | Check | For | Can fail (how shown) | Result | Notes |
 |---|---|---|---|---|---|---|
