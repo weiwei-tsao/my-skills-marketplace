@@ -202,6 +202,12 @@ implementation blocks unless you defer it. Only requirements and decisions
 still in force count: a superseded decision is replaced by the one that
 supersedes it. A deferred case drops out together with its required check.
 
+Implement verifies locally. Checks you run yourself after merge, on staging,
+UAT or production, are listed in `test.md`'s "Verification by environment" as
+pending, with steps and expected results written as user actions, and Finish
+carries them into the handoff and PR notes. They don't block `complete`, and a
+local result is never reported as one of those environments' results.
+
 ## Repo observations
 
 An observation is one line saying what was seen, where and when. It is a

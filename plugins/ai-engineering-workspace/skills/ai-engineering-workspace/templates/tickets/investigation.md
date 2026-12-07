@@ -4,7 +4,15 @@ Status: draft
 
 ## Reproduction steps
 
+<!-- Write the steps as what a user does and what they see, not as one
+     tool's commands, so they still hold when the tool changes. Record each
+     environment you tried separately. -->
+
 1. 
+
+| Environment | Page / URL, time, build | Tool | Result (Reproduced / Not reproduced / Blocked) | Evidence |
+|---|---|---|---|---|
+|  |  |  |  |  |
 
 ## Prior knowledge
 

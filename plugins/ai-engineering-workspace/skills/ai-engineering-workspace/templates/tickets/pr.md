@@ -13,7 +13,8 @@ fix(<TICKET-ID>): short description
 - 
 
 ## Test
-- 
+- Verified locally: 
+- Pending on <environment>: 
 
 ## Notes
 - 

@@ -26,7 +26,10 @@ isn't one, stop and ask before generating PR notes.
 
 1. Generate PR title, PR description, test notes, and a short status
    update (follow `$WORKSPACE_ROOT/conventions.md`'s style, or repo
-   precedent if unset). Save into
+   precedent if unset). The test notes say per environment what was
+   verified and what is still pending (from `test.md`'s "Verification by
+   environment", or from its checks if the file predates that section);
+   never describe a local result as a staging, UAT or production result. Save into
    `$WORKSPACE_ROOT/tickets/$ARGUMENTS/pr.md` (create it from
    `$WORKSPACE_ROOT/tickets/_template/pr.md` if it doesn't exist yet,
    replacing `<TICKET-ID>` with $ARGUMENTS). Append the status update as a
@@ -58,7 +61,12 @@ isn't one, stop and ask before generating PR notes.
    implementation repo from Phase 3, it would resolve against the wrong
    repo and could write `.handoff/HANDOFF.md` into the implementation
    repo instead of the workspace. A ticket isn't finished until the next
-   session could continue it cold. Do this before step 4 — `handoff.md`
+   session could continue it cold. Include `## Verification by environment`:
+   what each environment verified, with evidence links, and every check
+   still pending in an environment reached after Implement (UAT,
+   production), with its steps and expected result as user actions, so the
+   user or another agent can run it by hand or with any tool. Pending checks
+   there don't block Finish. Do this before step 4 — `handoff.md`
    must exist before the notes repo is committed, or step 4 will commit
    every workflow artifact except it.
 4. Ticket workspace / notes files (`context.md`, `investigation.md`,

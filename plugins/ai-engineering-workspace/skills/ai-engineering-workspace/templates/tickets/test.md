@@ -8,6 +8,25 @@
 - [ ] Lint, if relevant
 - [ ] Affected page/component checked locally, if possible
 
+## Verification by environment
+
+<!-- One row per environment the ticket touches, using this workspace's
+     names (conventions.md): local, a staging or UAT, production. Status:
+     Passed / Failed / Pending verification; when only part of the expected
+     behavior is covered, say which parts were verified and which are
+     pending (a screenshot shows the dialog closed, not where focus went).
+     Implement verifies locally. Environments reached after it (UAT,
+     production) are usually checked by the user after merge: list them as
+     Pending with their steps; they don't block `complete`, and Finish
+     carries them into handoff.md and the PR notes. Steps and expected
+     results are what a user does and sees, not one tool's commands. For a
+     check outside local, record page or URL, time, build or version and
+     tool, and link evidence the team can open. -->
+
+| Environment | Checked (evidence) | Status | Pending: steps and expected result |
+|---|---|---|---|
+| local |  |  |  |
+
 ## Environment checks
 
 <!-- One row per check of an environment/surface. Tool: what ran it (read the

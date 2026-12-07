@@ -39,6 +39,17 @@ PR:
 
 - 
 
+## Verification by environment
+
+<!-- From test.md's "Verification by environment": what each environment
+     verified (link the evidence), and every pending check with its steps and
+     expected result, written as user actions so it can be run by hand or
+     with any tool. -->
+
+| Environment | Verified (evidence) | Pending: steps and expected result |
+|---|---|---|
+|  |  |  |
+
 ## Next steps
 
 1. 
