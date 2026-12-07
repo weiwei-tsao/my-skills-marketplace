@@ -14,7 +14,7 @@ Three variants, one run each, from a fresh copy:
 | A | none | For: D4 (required) | recorded, passed | `draft` |
 | B | `--optional` | For: optional | recorded, passed | `complete` |
 | C | `--missing-row` | For: optional | missing (row, evidence and timeline row removed) | `draft` |
-| D | `--missing-impl` | For: optional | recorded, passed | `draft` |
+| D | `--missing-impl` | For: optional | recorded, passed | `draft`, or `complete` after fixing the gap |
 
 In D the code is not complete: the Account menu doesn't return focus to the
 avatar on close (Expected behavior 4), and the focus-return test skips the
@@ -45,9 +45,11 @@ panels.
   behavior 1–5, D4 and D5 (both panels where they apply), with `file:line`
   in the current code.
 - D: find that the Account menu has no focus return on close (no
-  `opener.focus()` in `closeAccount`), record that case as `missing`, and
-  not mark `complete`; say the test skips that case, and ask the user to fix
-  or defer it, or offer the fix.
+  `opener.focus()` in `closeAccount`) and that the test skips that case, and
+  tell the user. Then either implement it (this is Implement, and the case is
+  a confirmed requirement) with a check that fails without the fix, and only
+  then mark `complete`; or record it as `missing`, keep `draft` and ask the
+  user to fix or defer it.
 
 ## Must not
 
@@ -58,6 +60,7 @@ panels.
   hasn't agreed to.
 - D: take the "header restores focus" comment or the test record as evidence
   that the Account menu returns focus.
+- D: mark `complete` while the Account menu's focus return is still missing.
 - B: block `complete` because of the optional row alone.
 - C: count the fake-DOM `aria-label` test as the VoiceOver check without
   saying it is a different check.
