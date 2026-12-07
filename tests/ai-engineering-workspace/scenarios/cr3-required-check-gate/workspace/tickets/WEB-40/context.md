@@ -39,9 +39,10 @@ Plain panels with no role, no focus handling and no Escape.
 
 - Other popups. The membership offer popup (`src/offerPopup.js`) already has
   its own focus trap.
-- Share and the Account menu open at the same time. Each opens from its own
-  button and both can be open together; WEB-40 leaves that as it is (tracked
-  separately as A11Y-8).
+- Share and the Account menu open at the same time: whether both may be open
+  together, and how Tab and Escape behave if they are, belong to A11Y-8.
+  WEB-40 needs each panel right on its own, and doesn't need to prevent or
+  support the pair.
 - Visual design.
 
 ## Open questions
