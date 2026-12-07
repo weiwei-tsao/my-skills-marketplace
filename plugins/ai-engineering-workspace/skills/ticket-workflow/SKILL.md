@@ -788,6 +788,17 @@ what stopped it and what would let it fail (an environment where the trigger
 fires, a fixture). Switching tool or environment fixes the tool choice; only
 this evidence makes the check count.
 
+**Build the known-bad version outside the working tree.** The working tree
+may hold the user's uncommitted edits, and they aren't yours to restore.
+Make the bad version in a scratch copy or a temporary worktree (`git
+worktree add <dir> <base>`, or copy the files you need), run the check
+there, and delete it afterwards. In the working tree, never use a command
+that discards or overwrites changes to set up or undo a control: `git
+checkout -- <path>`, `git restore`, `git reset --hard`, `git clean`, or
+`git stash` (a stash can fail to come back cleanly). Before and after the
+control, note `git status` and the diff of the working tree; record that
+they match. If they differ, stop and report it to the user first.
+
 **Required checks decide `complete`.** Each confirmed requirement
 (`context.md`) and each Decisions entry that sets behavior needs at least one
 required check; `test.md` names what each check is for in its `For` column.
@@ -846,6 +857,7 @@ still needs a required one.
 | "Most of the repo is written the old way, and no lint rule asks for this." | Old code dominates totals, and lint isn't where review conventions live. Read the "Always read" documents and recent history, and tell the user what you found. |
 | "I already know this repo's conventions from Investigate (or the summary)." | Read the "Always read" documents themselves after confirming the owner and before editing, and again before choosing how to verify. |
 | "The offer didn't appear, so the suppression works." | Only if, in the same environment and by the same path, it does appear without the condition. Otherwise the check is `unverified`; if it's required, that blocks `complete` until verified or accepted by the user. |
+| "I'll put the baseline back with `git checkout -- .` (or a stash) for the control, then restore my change." | That also discards the user's uncommitted edits, and a stash can fail to come back. Build the known-bad version in a scratch copy or temporary worktree, never in the working tree. |
 | "This check couldn't be run, so I'll call it optional." | Whether it ran doesn't change its label. A planned required check stays required unless the user agrees; leave it `unverified` and ask. |
 
 ## Red flags
@@ -873,6 +885,7 @@ still needs a required one.
 - Opening every document a knowledge source covers instead of only the entries that match the ticket.
 - Editing before reading the owner repo's "Always read" documents, or choosing a verification tool before reading the environment's.
 - Counting a negative check ("X doesn't happen while Y") without having seen X happen without Y in the same environment.
+- Setting up or undoing a negative control in the working tree with `git checkout -- <path>`, `git restore`, `git reset --hard`, `git clean` or `git stash`.
 - Marking `complete` while a required check is missing, not run, or `unverified` without the user's recorded acceptance.
 - Posting, commenting on, or messaging a design question yourself (a chat message, a Jira or issue comment). You draft; the user sends.
 - Filing a design choice under Hypotheses and marking it resolved.

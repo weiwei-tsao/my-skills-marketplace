@@ -183,7 +183,9 @@ positive control: in the same environment, by the same trigger path, it does
 happen without the condition. Other checks can use a known-bad version or
 input that makes them fail; where that would mean changing live or shared
 state, a concrete reasoned bad case counts. Without that evidence the check
-is `unverified`.
+is `unverified`. A known-bad version is built in a scratch copy or a
+temporary worktree, never by discarding changes in the working tree, which
+may hold your uncommitted edits.
 `test.md` marks each check required (it verifies a confirmed requirement or
 a Decisions entry) or optional. A required check that failed always
 blocks `complete`. One that is missing or `unverified` blocks unless you
