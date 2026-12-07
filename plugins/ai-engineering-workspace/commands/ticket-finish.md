@@ -72,10 +72,14 @@ isn't one, stop and ask before generating PR notes.
    user or another agent can run a pending check by hand or with any tool.
    Cover every environment the change still reaches after merge, as
    `conventions.md` lists them (UAT, production): where `test.md` lists no
-   check for one, or leaves a confirmed requirement unchecked there, add the
-   pending rows yourself within that environment's limits (production
-   read-only unless `conventions.md` says otherwise), rather than writing
-   "not planned". Before saving, check the evidence chain: every `E<n>` cited in
+   check for one, or leaves a confirmed requirement unchecked there, add a
+   pending row yourself, rather than writing "not planned", but only when
+   the requirement applies in that environment (the changed behavior exists
+   or is reachable there) and the check stays within what that environment
+   allows (production read-only unless `conventions.md` says otherwise).
+   A requirement that doesn't apply there (a flow only enabled on UAT), or
+   that can't be checked within those limits, gets no pending row: say so
+   in one line with the reason. Before saving, check the evidence chain: every `E<n>` cited in
    `handoff.md`, `pr.md` and `test.md` has an Evidence row and its file or
    link exists, and every row that ran has an observed result. Fix what you
    can from the records; list what's still missing in the handoff's
