@@ -202,6 +202,22 @@ implementation blocks unless you defer it. Only requirements and decisions
 still in force count: a superseded decision is replaced by the one that
 supersedes it. A deferred case drops out together with its required check.
 
+Implement verifies locally. Acceptance you planned to run yourself after
+merge, on staging, UAT or production, is listed in `test.md`'s "Verification
+by environment" as pending, with steps and expected results written as user
+actions. Finish carries it into the handoff and PR notes, together with what
+passed and what failed in each environment. It doesn't block `complete`, and a
+local result is never reported as one of those environments' results. A check
+already planned as required stays required even if it can't run now; moving
+it to after merge needs your agreement. Each check records expected and
+observed results with an evidence ID; screenshots and recordings others need
+go where `conventions.md` says the team can open them, and Finish checks that
+every cited evidence ID resolves before saving the handoff. For a bug
+reproduced in production (read-only), the pending production check reruns
+those reproduction steps and expects the bug gone, with the original
+reproduction as the before; `structured-bug-fix` writes its handoff the same
+way.
+
 ## Repo observations
 
 An observation is one line saying what was seen, where and when. It is a

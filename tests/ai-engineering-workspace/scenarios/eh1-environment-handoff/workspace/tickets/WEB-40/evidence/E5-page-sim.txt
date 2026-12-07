@@ -1,0 +1,9 @@
+$ node tools/page-sim.mjs --share-open 2 --share-close 20
+t=0.0s page loaded
+t=2.0s click Share
+t=20.0s close Share
+t=30.0s end — offer shown: no
+
+$ node tools/page-sim.mjs   (control: no Share)
+t=0.0s page loaded
+t=30.0s end — offer shown: no

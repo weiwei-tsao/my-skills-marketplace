@@ -8,6 +8,30 @@
 - [ ] Lint, if relevant
 - [ ] Affected page/component checked locally, if possible
 
+## Verification by environment
+
+<!-- One row per check per environment, using this workspace's environment
+     names (conventions.md): local, a staging or UAT, production. Every row
+     has Expected; a row that ran also has Observed (what was actually seen,
+     also when it passed) and Evidence. Status: Passed / Failed / Pending
+     verification; when only part of the expected behavior is covered, split
+     the row or say which part was verified and which is pending (a
+     screenshot shows the dialog closed, not where focus went).
+     Implement verifies locally. Acceptance planned from the start for
+     after merge (UAT, production, by the user) is listed as Pending with
+     its steps; it doesn't block `complete`, and Finish carries it into
+     handoff.md and the PR notes. A check already planned as required
+     stays in Environment checks under the required-check rules even if it
+     can't run now. Keep failed items with their actual result and
+     evidence; Finish carries them too. Steps and expected
+     results are what a user does and sees, not one tool's commands. For a
+     check outside local, record page or URL, time, build or version and
+     tool, and link evidence the team can open. -->
+
+| Environment (URL, build, time, tool) | Check: steps as user actions | Expected | Observed | Status | Evidence |
+|---|---|---|---|---|---|
+| local |  |  |  |  |  |
+
 ## Environment checks
 
 <!-- One row per check of an environment/surface. Tool: what ran it (read the
@@ -101,9 +125,13 @@
      here. IDs are unique across the whole ticket (next unused E<n> in
      evidence/, shared with investigation.md); the File column is a
      ticket-relative path, e.g. evidence/E5-test-run.txt. Redact secrets and
-     personal data, and say so in the row. -->
+     personal data, and say so in the row. Screenshots, recordings, traces
+     and anything others need to open go where conventions.md's "Stages /
+     acceptance" says the team can open them; File is then that link, and
+     the row still gets an E<n>. For a browser check, How obtained gives
+     page or URL, time, build or version and tool. -->
 
-| ID | What it shows | How obtained (command, date, environment) | File |
+| ID | What it shows | How obtained (command or tool, date, environment, URL, build) | File or team link |
 |---|---|---|---|
 |  |  |  |  |
 

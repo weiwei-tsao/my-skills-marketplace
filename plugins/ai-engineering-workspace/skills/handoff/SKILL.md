@@ -39,8 +39,11 @@ claims launder uncertainty into false confidence.
 
 1. Read the existing handoff file (if any); append, don't overwrite history.
 2. Record: current status, completed work, repo + branch + `git status`,
-   changed files, diff summary, tests run and results, environment/acceptance
-   status, blockers, next steps, do-not-do notes.
+   changed files, diff summary, tests run and results, verification by
+   environment (what passed and what failed in each, with actual results and
+   evidence, and each pending check with steps and expected result as user
+   actions), blockers, next steps,
+   do-not-do notes.
 3. Anchor every code fact; mark anything unverified as "(inferred)".
    Record every dead-end with the surfaces searched (and the query) and
    the surfaces not searched — see `ticket-workflow`'s "Negative claims

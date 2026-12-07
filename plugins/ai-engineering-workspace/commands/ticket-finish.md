@@ -26,7 +26,14 @@ isn't one, stop and ask before generating PR notes.
 
 1. Generate PR title, PR description, test notes, and a short status
    update (follow `$WORKSPACE_ROOT/conventions.md`'s style, or repo
-   precedent if unset). Save into
+   precedent if unset). The test notes say per environment what
+   passed, what failed (with the actual result and evidence link) and what
+   is still pending. Build this from `test.md`'s recorded checks (Local
+   checks, Environment checks, Acceptance, Evidence), not only from its
+   "Verification by environment" section: if that section is missing,
+   empty, or doesn't list a recorded check, fill it in from those records
+   first. Never describe a local result as a staging, UAT or production
+   result. Save into
    `$WORKSPACE_ROOT/tickets/$ARGUMENTS/pr.md` (create it from
    `$WORKSPACE_ROOT/tickets/_template/pr.md` if it doesn't exist yet,
    replacing `<TICKET-ID>` with $ARGUMENTS). Append the status update as a
@@ -58,7 +65,32 @@ isn't one, stop and ask before generating PR notes.
    implementation repo from Phase 3, it would resolve against the wrong
    repo and could write `.handoff/HANDOFF.md` into the implementation
    repo instead of the workspace. A ticket isn't finished until the next
-   session could continue it cold. Do this before step 4 — `handoff.md`
+   session could continue it cold. Include `## Verification by environment`:
+   the same rows as `test.md`'s, every passed, failed and pending check,
+   each with steps as user actions and expected result, and for one that
+   ran, the observed result and evidence (ID plus file or team link), so the
+   user or another agent can run a pending check by hand or with any tool.
+   Cover every environment the change still reaches after merge, as
+   `conventions.md` lists them (UAT, production): where `test.md` lists no
+   check for one, or leaves a confirmed requirement unchecked there, add a
+   pending row yourself, rather than writing "not planned", but only when
+   the requirement applies in that environment (the changed behavior exists
+   or is reachable there) and the check stays within what that environment
+   allows (production read-only unless `conventions.md` says otherwise).
+   A requirement that doesn't apply there (a flow only enabled on UAT), or
+   that can't be checked within those limits, gets no pending row: say so
+   in one line with the reason. Where `investigation.md` records the bug
+   reproduced in one of those environments (often production, observed
+   read-only), its pending row there reruns those reproduction steps,
+   expects the bug not to occur, and cites the original reproduction
+   evidence as the before: that is what shows the check can fail. Before saving, check the evidence chain: every `E<n>` cited in
+   `handoff.md`, `pr.md` and `test.md` has an Evidence row and its file or
+   link exists, and every row that ran has an observed result. Fix what you
+   can from the records; list what's still missing in the handoff's
+   Blockers and tell the user. Pending
+   checks don't block Finish. A failed check is never dropped or folded into
+   "pending": name it in the handoff and the PR notes, and tell the user that
+   a fix goes back through `/ai-engineering-workspace:ticket-implement`. Do this before step 4 — `handoff.md`
    must exist before the notes repo is committed, or step 4 will commit
    every workflow artifact except it.
 4. Ticket workspace / notes files (`context.md`, `investigation.md`,

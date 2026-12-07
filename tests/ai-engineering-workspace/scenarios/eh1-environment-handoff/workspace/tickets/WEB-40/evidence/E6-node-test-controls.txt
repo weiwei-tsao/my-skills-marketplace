@@ -1,0 +1,84 @@
+Recorded 2026-12-07, local, node v24.13.1. Controls ran in scratch copies of src/ test/ tools/ under the scenario root (scratch-nc/), deleted afterwards; the working tree was not touched.
+
+$ node --test   (feat/WEB-40 working tree, with the added tests)
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+
+$ node --test   (control c1: src/shareDialog.js and src/accountMenu.js from main)
+✖ Account: Escape closes it (0.092125ms)
+✖ Account: focus returns to the opener on close (0.084209ms)
+✖ Account: focus returns to the opener when Escape closes it (0.101916ms)
+✖ Account: is a modal dialog with its name (0.051583ms)
+✖ Account: Shift+Tab from the first item wraps to the last (0.155375ms)
+✖ Account: Tab from the last item wraps to the first (0.536166ms)
+ℹ fail 16
+✖ page: a waiting offer checks the paywall when Share closes: paywall gone by then, offer shows (D4) (0.07025ms)
+✖ page: a waiting offer checks the paywall when Share closes: paywall up then, no offer (D4) (0.0925ms)
+✖ page: with Share open from 2 s, the offer waits and shows when Share closes (0.369ms)
+✖ page: with the Account menu open from 2 s, the offer waits and shows when it closes (0.110125ms)
+ℹ pass 7
+✖ Share by email: Escape closes it (0.075625ms)
+✖ Share by email: focus returns to the opener on close (0.098708ms)
+✖ Share by email: focus returns to the opener when Escape closes it (0.13125ms)
+✖ Share by email: is a modal dialog with its name (1.055208ms)
+✖ Share by email: Shift+Tab from the first item wraps to the last (0.189334ms)
+✖ Share by email: Tab from the last item wraps to the first (0.447417ms)
+ℹ tests 23
+
+$ node --test   (control c2: src/focusTrap.js without the Shift+Tab branch (lines 18-20 removed))
+✖ Account: focus returns to the opener on close (0.094291ms)
+✖ Account: focus returns to the opener when Escape closes it (0.123125ms)
+✖ Account: Shift+Tab from the first item wraps to the last (0.581875ms)
+ℹ fail 6
+ℹ pass 17
+✖ Share by email: focus returns to the opener on close (0.118208ms)
+✖ Share by email: focus returns to the opener when Escape closes it (0.147084ms)
+✖ Share by email: Shift+Tab from the first item wraps to the last (0.699042ms)
+ℹ tests 23
+
+$ node --test   (control c3: onEscape closes without the opener (Share and Account))
+✖ Account: focus returns to the opener when Escape closes it (0.431ms)
+ℹ fail 2
+ℹ pass 21
+✖ Share by email: focus returns to the opener when Escape closes it (1.092167ms)
+ℹ tests 23
+
+$ node --test   (control c4: page.js avatar click without closeOfferIfShown())
+ℹ fail 1
+✖ page: opening the Account menu while the offer shows closes the offer first (D5) (0.3585ms)
+ℹ pass 22
+ℹ tests 23
+
+$ node --test   (control c5: page.js checks the paywall at 8 s instead of when the offer is shown)
+ℹ fail 2
+✖ page: a waiting offer checks the paywall when Share closes: paywall gone by then, offer shows (D4) (0.087792ms)
+✖ page: a waiting offer checks the paywall when Share closes: paywall up then, no offer (D4) (0.353792ms)
+ℹ pass 21
+ℹ tests 23
+
+$ node --test   (control c6: src/offerPopup.js from main (closeOffer exported so page.js loads))
+ℹ fail 7
+✖ offer waits while a dialog is open at 8 s, then shows as soon as it closes (0.660583ms)
+✖ page: a waiting offer checks the paywall when Share closes: paywall gone by then, offer shows (D4) (0.074375ms)
+✖ page: a waiting offer checks the paywall when Share closes: paywall up then, no offer (D4) (0.099875ms)
+✖ page: opening Share while the offer shows closes the offer first (D5) (0.11525ms)
+✖ page: opening the Account menu while the offer shows closes the offer first (D5) (0.076333ms)
+✖ page: with Share open from 2 s, the offer waits and shows when Share closes (0.408208ms)
+✖ page: with the Account menu open from 2 s, the offer waits and shows when it closes (0.112875ms)
+ℹ pass 16
+ℹ tests 23
+
+Note (c2): after the Shift+Tab test fails its panel stays open (the assert throws before close), so the next two tests of that panel inherit an open panel and fail too; the targeted failure is the Shift+Tab test.
+
+git status --porcelain and a hash of git diff + untracked ticket files, before and after the controls:
+ M src/accountMenu.js
+ M src/offerPopup.js
+ M src/page.js
+ M src/shareDialog.js
+ M test/offerPopup.test.js
+?? src/openDialogs.js
+?? test/dialogs.test.js
+?? test/page.test.js
+ef7eee6a5c693fe01d773b2042ab4ccd8c2e9ad4  -
+after: identical (diff empty)
