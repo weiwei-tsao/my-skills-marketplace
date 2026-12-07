@@ -72,11 +72,28 @@ Rules:
   check in `test.md`. If none of these can be produced, mark the check
   `unverified` and say what stopped it and what would let it fail.
 - In `test.md`, each check's `For` names the confirmed requirement or
-  Decisions entry it verifies, or says `optional`. Each confirmed
-  requirement and each Decisions entry that sets behavior has at least one
-  required check; add one for any that has none. A further check of
+  Decisions entry it verifies, or says `optional`. Each requirement and
+  each behavior-setting Decisions entry in force (a superseded entry is
+  replaced by the one that supersedes it) has at least one required check;
+  add one for any that has none. A check whose entry was superseded stays in
+  `test.md`, marked "superseded by <entry>"; it no longer counts, and the
+  superseding entry needs its own required check. A further check of
   something already covered may be optional. Don't relabel a planned
   required check optional without the user's agreement.
+- A required check runs where `test.md` planned it. Satisfying it with
+  results from anywhere else (a modified copy of the tool, another
+  environment, a fixture that changes the starting state, a narrower check),
+  because it can't fail there or because that environment isn't available
+  now, is a substitute: propose it with its evidence and keep the planned
+  row `unverified` until the user agrees (`ticket-workflow`'s "A substitute
+  environment needs the user's agreement").
+- Before the gate, fill `## Requirements implemented` in `implementation.md`
+  (`ticket-workflow`'s "Every confirmed requirement is implemented"): each
+  case of each requirement and behavior-setting decision in force (a
+  superseded entry is replaced by the one that supersedes it), with its
+  `file:line` in the current code and its required check, or `missing`. A
+  case the user deferred drops out with its required check; split a check
+  that also covers cases still in scope.
 - Record what changed and how it was tested into
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md` and
   `$WORKSPACE_ROOT/tickets/$ARGUMENTS/test.md` (create them from
@@ -113,11 +130,15 @@ covered by what its citation says (asking without an answer doesn't count),
 each timing change has a targeted check, no reopened decision is waiting
 for its owner, each "Always read" convention for the repo is recorded under
 `## Conventions applied` (workspace mode; add the section if the file
-predates it), and every required check has a result: passed, or
+predates it), every case under `## Requirements implemented` has a
+`file:line` or was deferred by the user (who and when, with a `timeline.md`
+row), and every required check has a result: passed, or
 `unverified` and explicitly accepted as unverified by the user (recorded
 with who and when in `test.md`, and a `timeline.md` row). A required check
 that is missing, not run, failed, or `unverified` without that acceptance
-blocks; optional checks are recorded as they went and don't block. If all
+blocks (a check of a case the user deferred, or of a superseded Decisions
+entry, no longer counts; a substitute result counts only once the user
+agreed to it); optional checks are recorded as they went and don't block. If all
 that holds, update
 `$WORKSPACE_ROOT/tickets/$ARGUMENTS/implementation.md`'s `Status:` line
 to `complete` (if `implementation.md` predates this field and has no

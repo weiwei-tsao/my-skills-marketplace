@@ -187,11 +187,20 @@ is `unverified`. A known-bad version is built in a scratch copy or a
 temporary worktree, never by discarding changes in the working tree, which
 may hold your uncommitted edits.
 `test.md` marks each check required (it verifies a confirmed requirement or
-a Decisions entry) or optional. A required check that failed always
+a Decisions entry still in force) or optional. A check of a superseded
+decision is kept, marked as superseded, and no longer counts. A required check that failed always
 blocks `complete`. One that is missing or `unverified` blocks unless you
 accept it as unverified, which is recorded. An optional one is recorded as
 it went and doesn't block; if it turns out unable to fail, it counts as no
-evidence.
+evidence. A required check satisfied anywhere other than where it was
+planned (a modified copy of the tool, another environment, a narrower check),
+because it can't fail there or because that environment isn't available,
+counts only once you agree to the substitute. Before `complete`, `implementation.md`'s `## Requirements
+implemented` gives, for each case of each confirmed requirement and decision,
+where the current code does it and its required check; a case with no
+implementation blocks unless you defer it. Only requirements and decisions
+still in force count: a superseded decision is replaced by the one that
+supersedes it. A deferred case drops out together with its required check.
 
 ## Repo observations
 

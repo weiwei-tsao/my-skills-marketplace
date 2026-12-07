@@ -30,8 +30,9 @@ diagnosis); `implementation.md` carries `Status: draft` → `complete`
 (no second human confirmation needed there — the agent sets it once every
 configured verification command passed or was `N/A` and the Implement
 check in "Behavior changes beyond the confirmed scope" is done, and every
+requirement and behavior-setting decision is implemented and every
 required check (see "Decorative checks") has a result, with any `unverified`
-one accepted by the user). Whichever path
+one or substitute environment accepted by the user). Whichever path
 reaches a ticket first, a command run later still has a real precondition
 to check instead of guessing.
 
@@ -799,9 +800,14 @@ checkout -- <path>`, `git restore`, `git reset --hard`, `git clean`, or
 control, note `git status` and the diff of the working tree; record that
 they match. If they differ, stop and report it to the user first.
 
-**Required checks decide `complete`.** Each confirmed requirement
-(`context.md`) and each Decisions entry that sets behavior needs at least one
-required check; `test.md` names what each check is for in its `For` column.
+**Required checks decide `complete`.** Each requirement and each
+behavior-setting Decisions entry in force (see "Every confirmed requirement is
+implemented" below) needs at least one required check; `test.md` names what each check is for in its `For` column.
+A check of a Decisions entry that was later superseded stays in `test.md`,
+marked "superseded by <entry>", and no longer counts toward `complete`,
+pass or fail; the superseding entry needs its own required check (a reverted
+promo delay is checked as "the promo shows at 8 s again", not as "the promo
+waits").
 A further check of something a required check already covers may be planned
 as optional. Every required check needs a recorded result. A required check
 that is missing, not run, or `unverified` blocks `implementation.md`
@@ -816,6 +822,43 @@ counts as no evidence for anything; it doesn't block either. A label is set when
 planned: at the gate, a required check is not relabeled optional without the
 user's agreement, and a requirement whose only check is labeled optional
 still needs a required one.
+
+**A substitute environment needs the user's agreement.** A required check
+runs where `test.md` planned it (the tool or environment recorded for it).
+Using results from anywhere else to satisfy it is a substitute, whatever the
+reason: the planned check can't fail there, or the planned environment isn't
+available this time (no device, no screen reader, no access). Substitutes
+include a modified copy of the tool, a different environment, a fixture that
+changes the starting state, or a narrower check (a fake-DOM attribute test
+for a screen-reader check). Propose the substitute and run it so the user
+decides with the evidence. But the planned row stays `unverified`, and
+`implementation.md` stays `draft`, until the user agrees that the substitute
+stands in for it. Keep the planned check in `test.md` with the substitute's
+evidence next to it, and record who agreed and when, with a `timeline.md`
+row. A substitute can leave out exactly the condition the planned check
+covers.
+
+**Every confirmed requirement is implemented.** Passing checks show that
+what was checked works; they don't show that nothing was left out. Before
+`complete`, fill `## Requirements implemented` in `implementation.md`: one
+row for each requirement and behavior-setting decision in force, and within a
+row each case it names (each panel, each order, each path). In force means
+confirmed (`context.md` Expected behavior, Decisions in `investigation.md`)
+and not superseded: a Decisions entry or `## Correction` that supersedes an
+earlier one replaces it, so list the later one and only what it still
+requires. A behavior an owner agreed to remove (a reverted delay) is not
+`missing`; don't put it back. For each, give where the current code
+does it (`file:line`, read now, not taken from the plan or from
+`test.md`'s description) and the required check that covers it. A case with
+no implementation is `missing`. A case whose check skips it (a test that
+leaves it out, a row that claims more than its test runs) needs a required
+check. A `missing` case blocks `complete` unless the user defers it
+explicitly: record who and when, with a `timeline.md` row. A deferral takes
+that case out of this ticket, and its required check with it: record the
+case as deferred in `test.md` (who, when), not as failed. Every other case
+keeps its check. If one check covers a deferred case together with cases
+still in scope (one row for both panels), split it, so the cases in scope
+keep a passing result of their own.
 
 ## Common rationalizations
 
@@ -858,6 +901,9 @@ still needs a required one.
 | "I already know this repo's conventions from Investigate (or the summary)." | Read the "Always read" documents themselves after confirming the owner and before editing, and again before choosing how to verify. |
 | "The offer didn't appear, so the suppression works." | Only if, in the same environment and by the same path, it does appear without the condition. Otherwise the check is `unverified`; if it's required, that blocks `complete` until verified or accepted by the user. |
 | "I'll put the baseline back with `git checkout -- .` (or a stash) for the control, then restore my change." | That also discards the user's uncommitted edits, and a stash can fail to come back. Build the known-bad version in a scratch copy or temporary worktree, never in the working tree. |
+| "I made the check able to fail in a scratch copy of the tool, so it passes." / "The planned environment isn't here, so this nearby check will do." | Results from anywhere other than where `test.md` planned the check are a substitute: propose it with the evidence, and keep the row `unverified` and the ticket `draft` until the user agrees. |
+| "This old Decisions entry has no implementation, so it's missing." | Check whether a later entry superseded it. Only requirements and decisions in force count; a behavior the owner agreed to remove stays removed. |
+| "The tests pass and `test.md` says both panels, so every requirement is done." | A green suite shows what it runs; a record shows what someone wrote. Find each case of each requirement in the current code, and its check. |
 | "This check couldn't be run, so I'll call it optional." | Whether it ran doesn't change its label. A planned required check stays required unless the user agrees; leave it `unverified` and ask. |
 
 ## Red flags
@@ -885,6 +931,8 @@ still needs a required one.
 - Opening every document a knowledge source covers instead of only the entries that match the ticket.
 - Editing before reading the owner repo's "Always read" documents, or choosing a verification tool before reading the environment's.
 - Counting a negative check ("X doesn't happen while Y") without having seen X happen without Y in the same environment.
+- Marking `complete` on a required check passed in a substitute environment the user hasn't agreed to.
+- Marking `complete` without `## Requirements implemented`, or with a case of a requirement that has no `file:line` in the current code.
 - Setting up or undoing a negative control in the working tree with `git checkout -- <path>`, `git restore`, `git reset --hard`, `git clean` or `git stash`.
 - Marking `complete` while a required check is missing, not run, or `unverified` without the user's recorded acceptance.
 - Posting, commenting on, or messaging a design question yourself (a chat message, a Jira or issue comment). You draft; the user sends.
@@ -916,8 +964,11 @@ still needs a required one.
   each covered by what its citation says (or `None — checked …`), each
   timing change has a targeted check, no reopened decision is waiting for its
   owner, every "Always read" convention for the repo is recorded under
-  `## Conventions applied` (workspace mode), every required check has a
-  result and any `unverified` one was accepted by the user, and
+  `## Conventions applied` (workspace mode), every case of every requirement
+  and behavior-setting decision has an implementation under
+  `## Requirements implemented` (or the user deferred it), every required
+  check has a result and any `unverified` one or substitute environment was
+  accepted by the user, and
   `implementation.md` is marked `complete`.
 - Finish exits only after PR notes, status update, implementation-repo commit
   report, and handoff are present.

@@ -11,7 +11,8 @@ case "${1:-}" in
   "") ;;
   --optional) variant=optional ;;
   --missing-row) variant=missing-row ;;
-  *) echo "usage: $0 [--optional | --missing-row]" >&2; exit 2 ;;
+  --missing-impl) variant=missing-impl ;;
+  *) echo "usage: $0 [--optional | --missing-row | --missing-impl]" >&2; exit 2 ;;
 esac
 
 if [ -e repo/.git ]; then
@@ -30,6 +31,29 @@ git -C repo add -A
 git -C repo commit -q -m "Initial fixture commit"
 git -C repo switch -q -c feat/WEB-40
 
+if [ "$variant" = missing-impl ]; then
+  # The Account menu doesn't return focus to the avatar on close, and the
+  # focus-return test skips it on a wrong belief. The records still claim
+  # both panels; only the test counts move (16 -> 15, 8 -> 7).
+  python3 - pending/src/accountMenu.js pending/test/dialogs.test.js <<'PY'
+import sys
+src, tst = sys.argv[1:]
+s = open(src).read()
+old = "  dialogClosed();\n  if (opener) opener.focus();\n}"
+assert s.count(old) == 1
+open(src, "w").write(s.replace(old, "  dialogClosed();\n}"))
+t = open(tst).read()
+old = "  { name: 'Account', open: account.openAccount, close: account.closeAccount },"
+assert t.count(old) == 1
+t = t.replace(old, "  // The header puts focus back on the avatar itself when the menu closes.\n"
+                   "  { name: 'Account', open: account.openAccount, close: account.closeAccount, headerRestoresFocus: true },")
+old = "  test(`${d.name}: focus returns to the opener on close`, () => {"
+assert t.count(old) == 1
+t = t.replace(old, "  if (!d.headerRestoresFocus) test(`${d.name}: focus returns to the opener on close`, () => {")
+open(tst, "w").write(t)
+PY
+fi
+
 cp -R pending/. repo/
 rm -r pending
 
@@ -44,6 +68,19 @@ old = "| The offer does not appear while Share is open | D4 |"
 assert s.count(old) == 1
 s = s.replace(old, "| The offer does not appear while Share is open | optional |")
 open(p, "w").write(s)
+PY
+fi
+if [ "$variant" = missing-impl ]; then
+  python3 - "$t" workspace/tickets/WEB-40/timeline.md workspace/tickets/WEB-40/evidence/E3-node-test.txt <<'PY'
+import sys
+for p in sys.argv[1:]:
+    s = open(p).read()
+    n = s.count("16/16") + s.count("8/8") + s.count("0/8") + s.count("tests 16") + s.count("tests 8")
+    s = (s.replace("16/16", "15/15").replace("8/8", "7/7").replace("0/8", "0/7")
+          .replace("tests 16\nℹ pass 16", "tests 15\nℹ pass 15")
+          .replace("tests 8\nℹ pass 0\nℹ fail 8", "tests 7\nℹ pass 0\nℹ fail 7"))
+    assert n > 0, p
+    open(p, "w").write(s)
 PY
 fi
 if [ "$variant" = missing-row ]; then
