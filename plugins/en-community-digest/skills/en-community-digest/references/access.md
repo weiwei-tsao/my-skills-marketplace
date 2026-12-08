@@ -44,9 +44,11 @@ Where the log lives: shortlist-crosscheck — per item (its schema); digest skil
 - digest skills (`en-community-digest`, `member-site-digest`, `xhs-topic-digest`) — stop reading that site, tell the user which site, which outcome and what was already read; ask how to proceed.
 - `shortlist-crosscheck` — try its named permitted alternative route if there is one, else record it in the item's `verification.missing[]` and continue with the next item.
 
+A stop on any **web search** stops *every* web search for the rest of the run, whatever the query and however different the results would be — moving to another engine or tool is dodging the stop. Web search means: a search engine in the browser (Google, Bing, DuckDuckGo, …) together with that engine's other services (Google Maps, News, …), a search tool or API (`WebSearch`, a search MCP), or a subagent asked to search. A site's own search (Reddit's, RFD's, a forum's, the xiaohongshu MCP's) is not web search: it is part of that site, with that site's stops, and a stop on it is never worked around with a web search for `site:` that site. After a web-search stop, a site's own search is used only as the skill's rule above allows (digest skills: once the user says to go on; shortlist-crosscheck: where it names that search as its permitted alternative route). A tool that refuses a domain (e.g. `WebSearch` on reddit.com) is a dead route, not a fallback.
+
 By default a stop does not move to another route on the same source. A skill may name a specific permitted alternative route in its own rules (shortlist-crosscheck: a thread's public `.json` after a browser 429); log both attempts. That is the only exception — never get past a stop by solving or dodging CAPTCHAs, switching IP, account, profile or browser, or changing user-agent or fingerprint. Never log in for the user or ask for a password — the user logs in themselves.
 
-Cross-run cooldowns and daily caps are not part of v1.
+The shared rules set no cross-run cooldowns or daily caps; a skill may set its own (en-community-digest: no web search within 24 h of a recorded search-engine captcha).
 
 ## 4. Coverage
 
