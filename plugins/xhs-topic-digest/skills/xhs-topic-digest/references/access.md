@@ -44,6 +44,8 @@ Where the log lives: shortlist-crosscheck — per item (its schema); digest skil
 - digest skills (`en-community-digest`, `member-site-digest`, `xhs-topic-digest`) — stop reading that site, tell the user which site, which outcome and what was already read; ask how to proceed.
 - `shortlist-crosscheck` — try its named permitted alternative route if there is one, else record it in the item's `verification.missing[]` and continue with the next item.
 
+A stop on a **search engine** (Google, Bing, DuckDuckGo, …) stops *every* search engine for the rest of the run, not just that one: the engines are interchangeable routes to the same results, so moving to another one to find the same pages is dodging the stop. A site's own search (Reddit's, RFD's) is a separate source, not a dodge — but the stop still goes to the user first under the skill's rule above. A tool that refuses a domain (e.g. `WebSearch` on reddit.com) is a dead route, not a fallback.
+
 By default a stop does not move to another route on the same source. A skill may name a specific permitted alternative route in its own rules (shortlist-crosscheck: a thread's public `.json` after a browser 429); log both attempts. That is the only exception — never get past a stop by solving or dodging CAPTCHAs, switching IP, account, profile or browser, or changing user-agent or fingerprint. Never log in for the user or ask for a password — the user logs in themselves.
 
 Cross-run cooldowns and daily caps are not part of v1.

@@ -7,11 +7,22 @@ All pages go through **browser-use**. If the caller's project names a dedicated 
 ## Reddit
 
 - **Base / scope**: `www.reddit.com` threads (not old.reddit).
-- **Routes**: same-origin `.json` fetch from the open thread page (recipe below). There is no second route for comments — the rendered page shows only ~25 (`shreddit-comment`), so reading it is never a substitute; if the `.json` fetch fails after its one retry, record the thread as `content_incomplete` and move on.
+- **Routes**: *finding threads* — the rendered subreddit search page `/r/<sub>/search/?q=<kw>&type=posts` (recipe below); `search.json` returns 403 and `WebSearch` refuses reddit.com (400), so neither is a route. *Reading a thread* — same-origin `.json` fetch from the open thread page (recipe below). There is no second route for comments — the rendered page shows only ~25 (`shreddit-comment`), so reading it is never a substitute; if the `.json` fetch fails after its one retry, record the thread as `content_incomplete` and move on.
 - **Login**: not needed for public subreddits.
 - **Preflight**: the dedicated browser answers (`js("1+1")` on a new tab).
-- **Stop signals**: HTTP 429 from the `.json` fetch (`rate_limited`); "prove your humanity" / "blocked by network security" (`captcha`); a login wall instead of the thread (`auth_required`).
+- **Stop signals**: HTTP 429 from the `.json` fetch (`rate_limited`); a search page that renders a challenge instead of results (`captcha`); "prove your humanity" / "blocked by network security" (`captcha`); a login wall instead of the thread (`auth_required`).
 - **Coverage limits**: `limit=500`, `depth=10`; `more` nodes are not expanded (the recipe counts the comments they hide as `unexpanded`). `comments.reported` = `num_comments`; `exhaustive` = `unexpanded == 0` — the tree came back whole. Don't use `fetched ≥ num_comments`: `num_comments` also counts removed, deleted and filtered comments the API never returns, so a complete small thread routinely shows e.g. 25/31.
+
+**Reddit search** — the rendered search page of one subreddit (no login needed). It shows only the first screen of posts by relevance (7 per sub in a 2026-12 test), so run one search per subreddit and phrasing rather than expecting a long list. Dedupe by URL without the query string:
+
+```python
+import time, urllib.parse
+goto_url(f"https://www.reddit.com/r/{sub}/search/?q={urllib.parse.quote_plus(kw)}&type=posts"); wait_for_load(); time.sleep(2)
+links = js("""[...document.querySelectorAll('a[data-testid="post-title"], a[href*="/comments/"]')]
+  .map(a=>({t:(a.innerText||a.getAttribute('aria-label')||'').trim(),u:a.href.split('?')[0]})).filter(x=>x.t)""")
+seen=set(); hits=[x for x in links if not (x["u"] in seen or seen.add(x["u"]))]
+```
+0 hits with a rendered results area and a "no results" message → `ok` (`note: "no_results"`); 0 hits on a page with no results area → `content_incomplete` (one retry), or read the page text for a challenge (`captcha`).
 
 **Reddit** — use `www.reddit.com` + the `.json` fetch below (old.reddit sometimes redirects to a login wall, and its HTML caps at ~200 comments without expanding). The page only renders ~25 comments; fetch the full tree same-origin from the open thread:
 
@@ -42,11 +53,20 @@ The status comes from the `.json` request itself, not the page: Reddit can rende
 ## RFD
 
 - **Base / scope**: `forums.redflagdeals.com` threads.
-- **Routes**: thread pages `<thread-url>/<N>/`, read as below.
+- **Routes**: *finding threads* — `search.php` title search (recipe below). *Reading a thread* — thread pages `<thread-url>/<N>/`, read as below.
 - **Login**: not needed.
 - **Preflight**: the dedicated browser answers.
 - **Stop signals**: a Cloudflare challenge that doesn't clear after the page settles (`captcha`); HTTP 429 (`rate_limited`).
 - **Coverage limits**: you read the OP plus a range of last pages, not the whole thread. Record `coverage.pages = {"read": [first, last], "total": N}`; `comments.reported` = `null`; `exhaustive` = `true` only if every page was read. Posts are cut at 800 chars (OP at "Click to read more" unless `op_full` is saved).
+
+**RFD search** — title-only topic search (no login needed). It matches titles only, so try 2–3 phrasings (`<kw> vs`, `<kw> alternative`, the model name alone) before concluding RFD has nothing; a rendered page with no topics is `ok` with `note: "no_results"`. Each result shows up several times (title, last-post link) — dedupe, and drop forum links (`/f-`):
+
+```python
+goto_url("https://forums.redflagdeals.com/search.php?sr=topics&sf=titleonly&keywords=" + urllib.parse.quote(kw)); wait_for_load()
+items = js("""[...document.querySelectorAll('li.row, .topictitle, a.topic_title_link')].slice(0,40).map(e=>{
+  const a=e.tagName=='A'?e:e.querySelector('a.topic_title_link, a.topictitle, h3 a, a');return a?{t:a.innerText.trim(),u:a.href}:null}).filter(Boolean)""")
+seen=set(); hits=[x for x in items if '/f-' not in x["u"] and not (x["u"] in seen or seen.add(x["u"]))]
+```
 
 **RFD** (`forums.redflagdeals.com`, no login needed). Long megathreads run hundreds of pages; page 1 is years old. Read the **OP once** (often a maintained wiki/summary — note its "Updated:" date) plus the **last pages** (`<thread-url>/<N>/`), walking backward until you've covered ~6 months or the topic's last material change (often 3–12 pages; last page may hold only a few posts). The OP repeats at the top of every page — skip it after the first read; it has no `date` key (read fields with `.get`). Megathread OPs are often years stale — don't cite them for current terms. Page count: `js("document.body.innerText.match(/Page \\d+ of (\\d+)/)?.[1]")`. The recipe cuts posts at 800 chars and the OP at "Click to read more" — when the OP holds key terms (rebate tables, wiki), save its full `innerText` as `op_full`. Extract posts with quotes stripped:
 
