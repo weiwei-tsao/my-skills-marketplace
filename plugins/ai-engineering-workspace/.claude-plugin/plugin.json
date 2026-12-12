@@ -1,6 +1,6 @@
 {
   "name": "ai-engineering-workspace",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Generic AI-engineering ticket suite: workspace scaffolding, phase-gated ticket workflow, structured bug fix, cross-session handoff, and ticket completion knowledge extraction, and repo observations.",
   "author": { "name": "weiwei-tsao" },
   "license": "MIT"

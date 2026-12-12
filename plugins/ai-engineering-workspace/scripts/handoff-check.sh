@@ -6,7 +6,7 @@ check() {
   while IFS= read -r -d '' f; do
     files+=("$f")
   done < <(
-    { find tickets -maxdepth 2 -type f -iname 'handoff.md' -print0 2>/dev/null
+    { find tickets -maxdepth 2 -type f -iname 'handoff.md' ! -path 'tickets/_template/*' -print0 2>/dev/null
       find .handoff -maxdepth 1 -type f -iname '*.md' -print0 2>/dev/null
     }
   )
@@ -42,6 +42,23 @@ self_test() {
   out=$(check)
   case "$out" in
     *tickets/ABC-123/handoff.md*) echo "PASS: detects workspace-mode handoff" ;;
+    *) echo "FAIL: did not detect tickets/ABC-123/handoff.md"; exit 1 ;;
+  esac
+  rm -rf tickets
+
+  mkdir -p tickets/_template
+  echo "test" > tickets/_template/handoff.md
+  out=$(check)
+  [ -z "$out" ] && echo "PASS: ignores tickets/_template/handoff.md" || { echo "FAIL: reported the template: $out"; exit 1; }
+  rm -rf tickets
+
+  mkdir -p tickets/_template tickets/ABC-123
+  echo "test" > tickets/_template/handoff.md
+  echo "test" > tickets/ABC-123/handoff.md
+  out=$(check)
+  case "$out" in
+    *tickets/_template/*) echo "FAIL: listed the template next to a real handoff"; exit 1 ;;
+    *tickets/ABC-123/handoff.md*) echo "PASS: lists a real handoff, not the template" ;;
     *) echo "FAIL: did not detect tickets/ABC-123/handoff.md"; exit 1 ;;
   esac
   rm -rf tickets
