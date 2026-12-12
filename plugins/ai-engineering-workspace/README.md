@@ -49,9 +49,9 @@ Commands (user-invoked only — the model cannot call them on its own):
 | `/ai-engineering-workspace:ticket-finish <ID>` | Phase 4 — PR notes, a commit report for the implementation repo, handoff |
 
 Hook: on `SessionStart` (startup, resume, clear, compact),
-`scripts/handoff-check.sh` looks for `tickets/*/handoff.md` and
-`.handoff/*.md` in the current directory and, if any exist, reminds the agent
-to resume from them. It prints nothing otherwise.
+`scripts/handoff-check.sh` looks for `tickets/*/handoff.md` (skipping
+`tickets/_template/`) and `.handoff/*.md` in the current directory and, if
+any exist, reminds the agent to resume from them. It prints nothing otherwise.
 
 ## Phase gates
 

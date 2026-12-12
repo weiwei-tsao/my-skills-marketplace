@@ -42,7 +42,7 @@ AI 编程会话很短，每次都从零开始；而一个工程 ticket 往往要
 | `/ai-engineering-workspace:ticket-implement <ID>` | 阶段 3：做最小的安全改动，然后跑验证命令 |
 | `/ai-engineering-workspace:ticket-finish <ID>` | 阶段 4：PR 说明、给实现 repo 的 commit 报告、handoff |
 
-Hook：在 `SessionStart`（启动、resume、clear、compact）时，`scripts/handoff-check.sh` 会在当前目录下找 `tickets/*/handoff.md` 和 `.handoff/*.md`。找到了就提醒 agent 先从这些文件恢复上下文，找不到就什么都不输出。
+Hook：在 `SessionStart`（启动、resume、clear、compact）时，`scripts/handoff-check.sh` 会在当前目录下找 `tickets/*/handoff.md`（跳过 `tickets/_template/`）和 `.handoff/*.md`。找到了就提醒 agent 先从这些文件恢复上下文，找不到就什么都不输出。
 
 ## 阶段门槛
 
