@@ -6,7 +6,7 @@ check() {
   while IFS= read -r -d '' f; do
     files+=("$f")
   done < <(
-    { find tickets -maxdepth 2 -type f -iname 'handoff.md' ! -path 'tickets/_template/*' -print0 2>/dev/null
+    { find tickets -maxdepth 2 -type f -iname 'handoff.md' -print0 2>/dev/null
       find .handoff -maxdepth 1 -type f -iname '*.md' -print0 2>/dev/null
     }
   )
