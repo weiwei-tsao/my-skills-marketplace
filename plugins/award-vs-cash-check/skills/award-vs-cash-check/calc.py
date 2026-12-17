@@ -12,10 +12,28 @@ redeem : is THIS ticket worth points, given points already in hand (acquisition 
          compare value with the points' best alternative use: cash-out floor and the keep-for-later target.
 """
 import argparse
+import math
+
+EPS = 1e-9  # float slack so a value exactly on a threshold lands on the right side
+
+
+def _check(name, x, lo=None, hi=None, lo_open=False):
+    """Reject non-finite and out-of-range inputs with a message that names the flag."""
+    if not math.isfinite(x):
+        raise ValueError(f"--{name} must be a finite number, got {x}")
+    if lo is not None and (x <= lo if lo_open else x < lo):
+        raise ValueError(f"--{name} must be {'>' if lo_open else '>='} {lo}, got {x}")
+    if hi is not None and x > hi:
+        raise ValueError(f"--{name} must be <= {hi}, got {x}")
 
 
 def acq_cost(reload_fee=7.85, reload_amt=500.0, withdraw_fee=1.95, withdraw_amt=1000.0,
              monthly_fee=1.0, reloads_per_month=7.0, earn_rate=3.0):
+    for name, x in (("reload-fee", reload_fee), ("withdraw-fee", withdraw_fee), ("monthly-fee", monthly_fee)):
+        _check(name, x, lo=0)
+    for name, x in (("reload-amt", reload_amt), ("withdraw-amt", withdraw_amt),
+                    ("reloads-per-month", reloads_per_month), ("earn-rate", earn_rate)):
+        _check(name, x, lo=0, lo_open=True)
     cost = reload_fee + withdraw_fee * reload_amt / withdraw_amt + monthly_fee / reloads_per_month
     pts = (reload_amt + reload_fee) * earn_rate
     return dict(cost_per_reload_cad=round(cost, 3), points_per_reload=round(pts, 2),
@@ -25,10 +43,24 @@ def acq_cost(reload_fee=7.85, reload_amt=500.0, withdraw_fee=1.95, withdraw_amt=
 
 def evaluate(cash, surcharges, miles, ratio=1.0, bonus=0.0, earn=0.0,
              cashout=0.58, target=1.0, acq=None):
+    for name, x in (("cash", cash), ("surcharges", surcharges), ("earn", earn)):
+        _check(name, x, lo=0)
+    _check("miles", miles, lo=1)
+    _check("ratio", ratio, lo=0, lo_open=True)
+    if math.isfinite(bonus) and bonus >= 1:
+        raise ValueError(f"--bonus is a fraction (0.15 means 15%), got {bonus}")
+    _check("bonus", bonus, lo=0)
+    # cents per point: values above these are almost always a unit mistake (58 instead of 0.58)
+    _check("cashout", cashout, lo=0, hi=5)
+    _check("target", target, lo=0, hi=10, lo_open=True)
+    if target < cashout:
+        raise ValueError(f"--target ({target}) must not be below --cashout ({cashout})")
+    if acq is not None:
+        _check("acq", acq, lo=0, hi=10)
     pts = miles / (1 + bonus) / ratio
     value = (cash - earn - surcharges) / pts * 100
-    verdict = ("REDEEM" if value >= target else
-               "BORDERLINE — redeem only if no better use is coming" if value >= cashout else
+    verdict = ("REDEEM" if value >= target - EPS else
+               "BORDERLINE — redeem only if no better use is coming" if value >= cashout - EPS else
                "PAY CASH, keep points")
     out = dict(source_points=round(pts), value_cents=round(value, 3),
                cashout_floor_cents=cashout, target_cents=target, verdict=verdict,
@@ -55,6 +87,30 @@ def demo():
     d = evaluate(1000, 720, 76000, bonus=0.15)
     assert abs(d["value_cents"] - 0.424) < 0.01 and d["verdict"] == "PAY CASH, keep points", d
     assert abs(d["breakeven_cash_fare"] - 1103.3) < 1, d
+    # exact thresholds must not flip on float error (115,000 miles at +15% = 100,000 source points)
+    e = evaluate(2000, 1000, 115000, bonus=0.15)
+    assert e["value_cents"] == 1.0 and e["verdict"] == "REDEEM", e
+    f = evaluate(880, 300, 115000, bonus=0.15)
+    assert f["value_cents"] == 0.58 and f["verdict"].startswith("BORDERLINE"), f
+    # unit mistakes and impossible inputs are rejected with a clear message, not a traceback
+    for bad in (dict(bonus=15), dict(cashout=58), dict(target=0.5), dict(miles=0), dict(miles=0.5),
+                dict(ratio=0), dict(cash=float("nan")), dict(miles=float("inf")), dict(surcharges=-1)):
+        args = dict(cash=1500, surcharges=720, miles=76000)
+        args.update(bad)
+        try:
+            evaluate(**args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted bad input {bad}")
+    for bad in (dict(reloads_per_month=0), dict(reload_amt=0), dict(withdraw_amt=0),
+                dict(earn_rate=0), dict(reload_fee=-1), dict(monthly_fee=float("nan"))):
+        try:
+            acq_cost(**bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted bad input {bad}")
     print("self-check ok")
 
 
@@ -87,8 +143,14 @@ if __name__ == "__main__":
     if a.demo or a.cmd is None:
         demo()
     else:
-        res = (acq_cost(a.reload_fee, a.reload_amt, a.withdraw_fee, a.withdraw_amt, a.monthly_fee,
-                        a.reloads_per_month, a.earn_rate) if a.cmd == "cost" else
-               evaluate(a.cash, a.surcharges, a.miles, a.ratio, a.bonus, a.earn, a.cashout, a.target, a.acq))
+        try:
+            if a.cmd == "cost":
+                res = acq_cost(a.reload_fee, a.reload_amt, a.withdraw_fee, a.withdraw_amt, a.monthly_fee,
+                               a.reloads_per_month, a.earn_rate)
+            else:
+                res = evaluate(a.cash, a.surcharges, a.miles, a.ratio, a.bonus, a.earn,
+                               a.cashout, a.target, a.acq)
+        except ValueError as err:
+            p.error(str(err))
         for k, v in res.items():
             print(f"{k}: {v}")

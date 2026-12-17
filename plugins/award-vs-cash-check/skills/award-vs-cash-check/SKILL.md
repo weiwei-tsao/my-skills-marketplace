@@ -38,7 +38,7 @@ If the user already has the numbers, skip browsing and go straight to the calcul
 1. **Cash fare.** Same flights, same date, same cabin. Use the **browser-use** skill, the repo default; plain fetch is often blocked. Check the airline's own site first, then Google Flights or one OTA. Take the lower bookable fare for the identical routing, not a cheaper different routing. Record URL, timestamp, currency and fare brand.
 2. **Award cost.** Miles + taxes/surcharges from the award program's booking page. Use a logged-in session if needed, and stop and ask at login walls. Record the same fields.
 3. **Convert to CAD** at the card's real rate: a no-FX card is about the network rate; otherwise add ~2.5%. State the rate used.
-4. **Run** `python3 calc.py redeem --cash <CAD> --surcharges <CAD> --miles <n> [--ratio r --bonus b --earn CAD --acq cents]`. The script is in this skill folder; `--demo` runs the self-check.
+4. **Run** `python3 ${CLAUDE_SKILL_DIR}/calc.py redeem --cash <CAD> --surcharges <CAD> --miles <n> [--ratio r --bonus b --earn CAD --acq cents]` as one command, with the full path and no `cd`. `--bonus` is a fraction (0.15 = 15%); the script rejects out-of-range inputs with an error instead of computing. `--demo` runs the self-check.
 
 ### Output
 
@@ -57,7 +57,7 @@ If the user already has the numbers, skip browsing and go straight to the calcul
 
 ## Question B — is the earning channel worth it
 
-Run `python3 calc.py cost` with the channel's terms:
+Run `python3 ${CLAUDE_SKILL_DIR}/calc.py cost` with the channel's terms:
 
 ```
 cost_per_reload   = reload_fee + withdraw_fee × reload_amt ÷ withdraw_amt + monthly_fee ÷ reloads_per_month
@@ -66,16 +66,16 @@ acq_cents         = cost_per_reload ÷ points_per_reload × 100
 ```
 
 Defaults are the user's Ontario reload channel, confirmed 2026-11:
-- reload: $7.85 flat fee+tax per reload, with a store cap of $500 per reload;
-- withdrawal: $1.95 flat per withdrawal of $1,000;
-- account: $1 per month;
+- reload: \$7.85 flat fee+tax per reload, with a store cap of \$500 per reload;
+- withdrawal: \$1.95 flat per withdrawal of \$1,000;
+- account: \$1 per month;
 - about 7 reloads a month, earning 3x at the grocery store.
 
 That gives **≈0.589¢ per point**.
 
 Report the following:
 - **The cost per point**, and whether it is above the cash-out value. If it is, cashing out loses money, so these points are only worth spending on high-value redemptions.
-- **The sensitivity.** Fewer reloads per month spreads the monthly fee over fewer points. Withdrawing every $500 instead of every $1,000 doubles the withdrawal fee per reload; at the defaults that raises the cost to ≈0.653¢.
+- **The sensitivity.** Fewer reloads per month spreads the monthly fee over fewer points. Withdrawing every \$500 instead of every \$1,000 doubles the withdrawal fee per reload; at the defaults that raises the cost to ≈0.653¢.
 - **The real margin.** Compare the cost with the value per point from the user's actual recent redemptions, taken from Question A runs, not an aspirational valuation.
 
 ## Follow-ups (suggest, don't assume)
