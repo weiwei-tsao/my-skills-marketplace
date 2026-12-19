@@ -38,7 +38,9 @@ If the user already has the numbers, skip browsing and go straight to the calcul
 1. **Cash fare.** Same flights, same date, same cabin. Use the **browser-use** skill, the repo default; plain fetch is often blocked. Check the airline's own site first, then Google Flights or one OTA. Take the lower bookable fare for the identical routing, not a cheaper different routing. Record URL, timestamp, currency and fare brand.
 2. **Award cost.** Miles + taxes/surcharges from the award program's booking page. Use a logged-in session if needed, and stop and ask at login walls. Record the same fields.
 3. **Convert to CAD** at the card's real rate: a no-FX card is about the network rate; otherwise add ~2.5%. State the rate used.
-4. **Run** `python3 ${CLAUDE_SKILL_DIR}/calc.py redeem --cash <CAD> --surcharges <CAD> --miles <n> [--ratio r --bonus b --earn CAD --acq cents]` as one command, with the full path and no `cd`. `--bonus` is a fraction (0.15 = 15%); the script rejects out-of-range inputs with an error instead of computing. `--demo` runs the self-check.
+4. **Run** `python3 "${CLAUDE_SKILL_DIR}/calc.py" redeem --cash <CAD> --surcharges <CAD> --miles <n> [--ratio r --bonus b --earn CAD --acq cents]` as one command: write out the full quoted path in every call, with no `cd` and no shell variables. `calc.py` sits next to this SKILL.md. Claude Code fills in `${CLAUDE_SKILL_DIR}`; in other agents, use the folder this SKILL.md was loaded from. `--bonus` is a fraction (0.15 = 15%); out-of-range inputs stop with an error instead of a result. `--demo` runs the self-check.
+
+**Every number in the answer comes from `calc.py`.** If it can't run (blocked, missing, error), report the error and stop: don't work the numbers out by hand and don't give a verdict.
 
 ### Output
 
@@ -46,7 +48,7 @@ If the user already has the numbers, skip browsing and go straight to the calcul
    - `REDEEM` when value ≥ target.
    - `BORDERLINE` when value is between cash-out and target.
    - `PAY CASH, keep points` when value < cash-out.
-2. **Value per source point**, plus the two thresholds the script prints: **breakeven cash fare** and **target cash fare** ("redeem only if cash is above $X"). If `--acq` was given, also report the profit vs. acquisition cost, labelled as informational.
+2. **Value per source point**, plus the two thresholds the script prints: **breakeven cash fare** and **target cash fare**, each the lowest whole-cent fare that reaches that tier ("redeem only if cash is at least $X"). If `--acq` was given, also report the profit vs. acquisition cost, labelled as informational.
 3. **Inputs table**: item | value | source URL | checked at.
 4. **Caveats** that apply:
    - FX assumption.
@@ -57,7 +59,7 @@ If the user already has the numbers, skip browsing and go straight to the calcul
 
 ## Question B — is the earning channel worth it
 
-Run `python3 ${CLAUDE_SKILL_DIR}/calc.py cost` with the channel's terms:
+Run `python3 "${CLAUDE_SKILL_DIR}/calc.py" cost` with the channel's terms (same path and calc-only rules as Question A, step 4):
 
 ```
 cost_per_reload   = reload_fee + withdraw_fee × reload_amt ÷ withdraw_amt + monthly_fee ÷ reloads_per_month

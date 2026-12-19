@@ -17,6 +17,17 @@ import math
 EPS = 1e-9  # float slack so a value exactly on a threshold lands on the right side
 
 
+def _floor4(cents):
+    """Printed value per point: truncated to 4 decimals (same slack as EPS), never above the
+    true value, so the printed number and the verdict always agree."""
+    return math.floor(cents * 1e4 + 1e-5) / 1e4
+
+
+def _ceil_cents(cad):
+    """Printed threshold fare: the lowest whole-cent fare that reaches the tier."""
+    return math.ceil(round(cad * 100, 6)) / 100
+
+
 def _check(name, x, lo=None, hi=None, lo_open=False):
     """Reject non-finite and out-of-range inputs with a message that names the flag."""
     if not math.isfinite(x):
@@ -62,10 +73,10 @@ def evaluate(cash, surcharges, miles, ratio=1.0, bonus=0.0, earn=0.0,
     verdict = ("REDEEM" if value >= target - EPS else
                "BORDERLINE — redeem only if no better use is coming" if value >= cashout - EPS else
                "PAY CASH, keep points")
-    out = dict(source_points=round(pts), value_cents=round(value, 3),
+    out = dict(source_points=round(pts), value_cents=_floor4(value),
                cashout_floor_cents=cashout, target_cents=target, verdict=verdict,
-               breakeven_cash_fare=round(surcharges + earn + pts * cashout / 100, 2),
-               target_cash_fare=round(surcharges + earn + pts * target / 100, 2))
+               breakeven_cash_fare=_ceil_cents(surcharges + earn + pts * cashout / 100),
+               target_cash_fare=_ceil_cents(surcharges + earn + pts * target / 100))
     if acq is not None:  # informational only: profit on the points' original cost
         out["profit_vs_acq_cad"] = round((value - acq) * pts / 100, 2)
     return out
@@ -87,6 +98,12 @@ def demo():
     d = evaluate(1000, 720, 76000, bonus=0.15)
     assert abs(d["value_cents"] - 0.424) < 0.01 and d["verdict"] == "PAY CASH, keep points", d
     assert abs(d["breakeven_cash_fare"] - 1103.3) < 1, d
+    # printed threshold fares are the lowest fare that reaches the tier: entering them must reach it
+    assert d["breakeven_cash_fare"] == 1103.31, d          # true breakeven 1103.3043...
+    assert evaluate(1103.30, 720, 76000, bonus=0.15)["verdict"] == "PAY CASH, keep points"
+    assert evaluate(d["breakeven_cash_fare"], 720, 76000, bonus=0.15)["verdict"].startswith("BORDERLINE")
+    assert evaluate(d["target_cash_fare"], 720, 76000, bonus=0.15)["verdict"] == "REDEEM", d
+    assert evaluate(1103.30, 720, 76000, bonus=0.15)["value_cents"] == 0.5799  # printed value agrees with verdict
     # exact thresholds must not flip on float error (115,000 miles at +15% = 100,000 source points)
     e = evaluate(2000, 1000, 115000, bonus=0.15)
     assert e["value_cents"] == 1.0 and e["verdict"] == "REDEEM", e
