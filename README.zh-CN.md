@@ -70,6 +70,7 @@ member-site-digest
 | `member-site-digest` | research | 用登录态浏览器提炼会员站内容（美卡论坛、悠卡、悠酒）：主题研究、长帖通读、追更新。 | `browser-use` skill + 已登录的 Chrome |
 | `shortlist-crosscheck` | research | 对已有候选清单做跨平台核实（是否存在、是否可用、评分、风险），逐项给出 ✅/⚠️/❌。 | `browser-use` skill、`en-community-digest` |
 | `cheapest-checkout` | finance | 在加拿大买某件商品时，叠加渠道、店铺促销、返现网站、打折礼品卡、信用卡、售后六层，找出最便宜的买法；`calc.py` 给各路线排序。 | `browser-use` skill |
+| `car-ownership-cost` | finance | 计算一辆新车或二手车在加拿大五年的持有成本，以及比继续开现车多花多少；输出包含数据来源、假设和 Review。 | 任意能读网页的工具 |
 | `award-vs-cash-check` | finance | 兑换前对比同日现金票价与里程票成本，计算每点价值。 | `browser-use` skill |
 
 四个 research skill 共用一套页面访问规则（访问日志、停止条件、覆盖率）：各自带一份
