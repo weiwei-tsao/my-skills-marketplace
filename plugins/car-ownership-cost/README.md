@@ -81,7 +81,8 @@ You can add or correct any of these later and ask for a recalculation.
 ## Reading the result
 
 - **If you still owe money on the current car, or want to roll that debt into the new loan**, the normal trade-in calculation does not apply as is. The skill first asks for the payoff amount, the trade-in value, the amount actually financed, and the new loan's rate and term. It says so when a case is outside the model.
-- **Defaults are placeholders.** With no insurance quote, the result is marked provisional.
+- **Defaults are placeholders.** With no insurance quote for the new car, the result is marked provisional.
+- **Without your current car's insurance cost, you do not get the full extra cost**, only the difference excluding insurance. Add the insurance cost and ask for a recalculation.
 - **Resale value is an estimate** based on today's used market, not a forecast.
 - Check that the source links open and support the numbers before you rely on them.
 
