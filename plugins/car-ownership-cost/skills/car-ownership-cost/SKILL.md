@@ -5,7 +5,7 @@ description: Use when the user wants to know what a car really costs to own in C
 
 # Car Ownership Cost
 
-Skill 版本 1.1.1 · 模型版本 1.0.2
+Skill 版本 1.1.2 · 模型版本 1.0.3
 
 回答一个问题：相对于继续开现车，换车会增加多少经济负担。没有现车数据时，先给出候选车的持有成本。公式、默认参数、数据规则、输出和 Review 标准都在 [references/model.md](references/model.md)，**开始前先完整读一遍**。本文件只说明怎么执行，不改变模型规则。
 
@@ -74,7 +74,7 @@ Skill 版本 1.1.1 · 模型版本 1.0.2
 - 每个输入都标明 Quote、Published、Estimated 或 Default，让用户分得清真实数据和假设。
 - 每个 Published 数据和估算所用的样本都写出**可点击的链接**、查询日期和适用条件；动态网页写明操作步骤。只有网站名、没有链接的，标为「未核实」。
 - 优惠和利率写明有效期；页面上找不到时，写「页面未注明」。
-- 结尾写：`Skill 1.1.1 · 模型 1.0.2 · 查询日期 YYYY-MM-DD`。
+- 结尾写：`Skill 1.1.2 · 模型 1.0.3 · 查询日期 YYYY-MM-DD`。
 
 ## 隐私
 
