@@ -43,6 +43,26 @@ Expected maintenance over five years:
 
 Without current-car details, you get only the new car's ownership cost and a note on what is missing.
 
+### Reuse your current-car details
+
+To avoid typing them each time, save them as a vehicle profile. The suggested place is `~/.car-ownership-cost/profile.md`, which is read automatically when you give no current-car details. You can also name another file or paste the contents, or say "don't use my profile". Example (invented data):
+
+```text
+Updated: 2026-12-29
+Car: 2017 Norvik Sella
+Current km: 150,000
+Value today: 14,000 (dealer trade-in estimate)
+Value at the end: 6,000 (5 more years at 18,000 km/year)
+Insurance per year: 2,200 (renewed 2026-09-15)
+Fuel use and grade: 8.9 L/100 km, regular
+Maintenance over the period: 8,500 (5 years at 18,000 km/year)
+Loan still owed: none
+```
+
+- What you say this time wins over the profile. If you name a different current car, the profile is not used.
+- Old figures are still used, with their date shown. Figures based on a different number of years or km are not.
+- The skill creates or updates a profile only when you ask it to.
+
 | You can also give | Effect |
 |---|---|
 | Dealer price or finance rate | Used instead of published figures |
@@ -60,12 +80,13 @@ You can add or correct any of these later and ask for a recalculation.
 
 ## Reading the result
 
+- **If you still owe money on the current car, or want to roll that debt into the new loan**, the normal trade-in calculation does not apply as is. The skill first asks for the payoff amount, the trade-in value, the amount actually financed, and the new loan's rate and term. It says so when a case is outside the model.
 - **Defaults are placeholders.** With no insurance quote, the result is marked provisional.
 - **Resale value is an estimate** based on today's used market, not a forecast.
 - Check that the source links open and support the numbers before you rely on them.
 
 ## Privacy
 
-The skill stores none of your data and is told not to put it in web searches. Keep real insurance and vehicle details out of public posts: the extra-cost figure alone can reveal your premium.
+The skill stores none of your data unless you ask it to create or update a vehicle profile, and it is told not to put your data in web searches. A profile stays on your own computer: keep it out of code repositories, and leave out names, plates, VINs, addresses and policy numbers. Keep real insurance and vehicle details out of public posts: the extra-cost figure alone can reveal your premium.
 
 The full rules are in [references/model.md](skills/car-ownership-cost/references/model.md) (Chinese).
