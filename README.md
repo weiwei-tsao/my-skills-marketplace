@@ -65,7 +65,7 @@ to buy or redeem.
 find                   check                    buy / redeem
 xhs-topic-digest       shortlist-crosscheck     cheapest-checkout
 en-community-digest                             award-vs-cash-check
-member-site-digest
+member-site-digest                              car-ownership-cost
 ```
 
 | Plugin | Category | Purpose | Requires |
@@ -75,6 +75,7 @@ member-site-digest
 | `member-site-digest` | research | Distills members-only forums (美卡论坛, 悠卡, 悠酒) through the user's logged-in browser: topic research, full-thread reads, incremental updates. | `browser-use` skill + logged-in Chrome |
 | `shortlist-crosscheck` | research | Verifies an existing shortlist across platforms (identity, availability, ratings, red flags) and screens each item ✅/⚠️/❌. | `browser-use` skill, `en-community-digest` |
 | `cheapest-checkout` | finance | Finds the cheapest way to buy a product in Canada by stacking channel, promos, cashback portal, discounted gift cards, payment card and after-purchase layers; `calc.py` ranks the routes. | `browser-use` skill |
+| `car-ownership-cost` | finance | Works out what a new or used car costs to own over five years in Canada and how much more it costs than keeping the current car; sources, assumptions and a review are part of the output. [Install and use](plugins/car-ownership-cost/README.md). | Any web-reading tool |
 | `award-vs-cash-check` | finance | Prices the cash fare against an award redemption and computes value per point before redeeming. | `browser-use` skill |
 
 The four research skills share one set of page-access rules (access log, stop
