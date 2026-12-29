@@ -45,7 +45,7 @@ Without current-car details, you get only the new car's ownership cost and a not
 
 ### Reuse your current-car details
 
-To avoid typing them each time, save them as a vehicle profile. The suggested place is `~/.car-ownership-cost/profile.md`, which is read automatically when you give no current-car details. You can also name another file or paste the contents, or say "don't use my profile". Example (invented data):
+To avoid typing them each time, save them as a vehicle profile. The suggested place is `~/.car-ownership-cost/profile.md`, which is read automatically to fill in whatever current-car details you leave out. You can also name another file or paste the contents, and the default file is then not read. To skip the profile, say "don't use my profile". Example (invented data):
 
 ```text
 Updated: 2026-12-29
@@ -59,8 +59,8 @@ Maintenance over the period: 8,500 (5 years at 18,000 km/year)
 Loan still owed: none
 ```
 
-- What you say this time wins over the profile. If you name a different current car, the profile is not used.
-- Old figures are still used, with their date shown. Figures based on a different number of years or km are not.
+- What you say this time wins over the profile; the other items still come from it. If you name a different current car, the profile is not used.
+- Old figures are still used, with their date shown. Value at the end and maintenance must state the years and km they are based on: if that is missing or differs from this analysis, they are not used.
 - The skill creates or updates a profile only when you ask it to.
 
 | You can also give | Effect |
