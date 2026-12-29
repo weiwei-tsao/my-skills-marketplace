@@ -1,6 +1,6 @@
 {
   "name": "car-ownership-cost",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Work out what a new or used car really costs to own over five years in Canada (Ontario by default) — price and tax minus resale, financing, insurance, fuel, maintenance — and how much more it costs than keeping the current car, with sources, stated assumptions, and a built-in review.",
   "author": {
     "name": "weiwei-tsao"
