@@ -61,6 +61,8 @@ Loan still owed: none
 
 - What you say this time wins over the profile; the other items still come from it. If you name a different current car, the profile is not used.
 - Old figures are still used, with their date shown. Value at the end and maintenance must state the years and km they are based on: if that is missing or differs from this analysis, they are not used.
+- Figures that were looked up or estimated are saved with their type, source link, lookup date and conditions, for example `Value at the end: 5,865 (5 more years at 18,000 km/year; Estimated, weak data: previous generation, only 3 listings; https://usedcars.example/on/norvik-sella?year=2012, looked up 2026-12-28)`. Figures you supply yourself need no source. If the page can no longer be opened, the figure is still used, and the report says it could not be verified this time. If the page now disagrees with the profile, the main result still uses the profile figure and the report shows the difference.
+- Items that use a default are saved as "use model default", so later runs use the default of that time. Mark a budget you set yourself, for example `Maintenance over the period: 9,600 (5 years at 18,000 km/year; my own budget)`, and the default does not replace it.
 - The skill creates or updates a profile only when you ask it to.
 
 | You can also give | Effect |
