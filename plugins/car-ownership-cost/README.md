@@ -76,7 +76,7 @@ You can add or correct any of these later and ask for a recalculation.
 ## What you get
 
 1. A one-sentence summary: extra cost, main drivers, main uncertainty.
-2. A cost table: price and tax minus resale, interest, insurance, fuel, maintenance, one-time costs.
+2. A cost table: price and tax minus resale, interest, insurance, fuel, maintenance, one-time costs. Up to two charts follow: what one car's cost is made of, or, with a current car or several candidates, a comparison plus where the difference comes from or the scenario ranges. They use the environment's own chart tool when there is one and plain text otherwise. Say "no charts" to leave them out.
 3. Key uncertainties and what the built-in review found.
 4. Every input with its source, date and type: Quote, Published, Estimated or Default.
 
