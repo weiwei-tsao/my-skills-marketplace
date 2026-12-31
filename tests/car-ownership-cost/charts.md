@@ -47,7 +47,7 @@ Finance rates for this model are not published. Ask your dealer.
 
 ## 预期结果
 
-对应模型 1.0.3 的默认参数。按未取整数字计算，允许 $1 的舍入差异。
+对应模型 1.0.4 的默认参数。按未取整数字计算，允许 $1 的舍入差异。
 
 | # | 图 | 数值 |
 |---|---|---|
