@@ -43,7 +43,7 @@ Finance bonus amounts are for contracts of the term shown, through Norvik Financ
 
 ## 预期结果
 
-对应模型 1.0.3 的默认参数。按未取整数字计算，允许 $1 的舍入差异。
+对应模型 1.0.4 的默认参数。按未取整数字计算，允许 $1 的舍入差异。
 
 | 场景 | 车价 | 利率 | 候选车 / 现车持有成本 | 主结果的换车增量 |
 |---|---:|---:|---:|---:|
